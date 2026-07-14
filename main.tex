@@ -528,7 +528,7 @@ Reinforcement learning for robotics progressed from early low-dimensional, discr
 \chapter{Development}
 \label{ch:development}
 
-This chapter specifies the experimental methodology: the task, the four algorithm implementations, the fixed hyper-parameters, the training and evaluation protocols, the reported metrics, and the measures that make the results reproducible. The complete code, the configuration files that fix every hyper-parameter, and the random seeds are released as an open-source repository\footnote{\url{https://github.com/<user>/ant-rl-benchmark}}, so that every number in the following chapter can be regenerated from the logged data.
+This chapter specifies the experimental methodology: the task, the four algorithm implementations, the fixed hyper-parameters, the training and evaluation protocols, the reported metrics, and the measures that make the results reproducible. The complete code, the configuration files that fix every hyper-parameter, and the random seeds are released as an open-source repository\footnote{\url{https://github.com/ashkanh50/ant-rl-benchmark}}, so that every number in the following chapter can be regenerated from the logged data.
 
 \section{Environment and Task}
 
@@ -855,7 +855,7 @@ This thesis presented a controlled, reproducible comparison of four actor--criti
 	\item \textbf{An off-policy/on-policy separation at fixed budget.} The off-policy runs (DDPG and both D4PG configurations) reach positive returns within $1$\,M steps, whereas the on-policy methods (A2C, vanilla actor--critic) do not converge to a useful policy at this budget.
 	\item \textbf{Return is not locomotion on Ant.} Because the reward includes a per-step alive bonus, a standing policy scores comparably to a walking one. Gait analysis shows that DDPG's best policies walk ($1$--$2.7$\,m/s) but unstably, while the narrow-support D4PG converges to stable standing (${<}\,0.01$\,m/s). This distinction is invisible in the return alone.
 	\item \textbf{A mechanism for D4PG's behaviour, supported by intervention.} D4PG's narrow value-distribution support $[-10, 10]$ saturates against Ant's hundreds-scale returns, removing the critic's ability to prefer walking over standing, accounting for both its non-locomotion and its low variance. Re-training with the corrected support $[-100, 1\,000]$, all else identical, restores locomotion on every seed (${\sim}3$\,m/s) and yields the highest asymptotic return in the study, while re-introducing DDPG-like instability. The standing result therefore characterised the narrow configuration, not the algorithm; the intervention (three seeds, changing support range and atom count together, Section~\ref{sec:limitations}) is strong evidence for the saturation account rather than a proof of it.
-	\item \textbf{An open, reproducible pipeline.} The full training, evaluation, and analysis code, with fixed seeds, pinned dependencies, and the hyper-parameters of Chapter~\ref{ch:development}, is provided as an accompanying repository.\footnote{\url{https://github.com/<user>/ant-rl-benchmark}}
+	\item \textbf{An open, reproducible pipeline.} The full training, evaluation, and analysis code, with fixed seeds, pinned dependencies, and the hyper-parameters of Chapter~\ref{ch:development}, is provided as an accompanying repository.\footnote{\url{https://github.com/ashkanh50/ant-rl-benchmark}}
 \end{enumerate}
 
 \section{Implications}
