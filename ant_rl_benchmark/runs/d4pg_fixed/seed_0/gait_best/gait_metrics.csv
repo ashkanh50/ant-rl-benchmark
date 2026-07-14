@@ -1,0 +1,2 @@
+return,length,forward_speed_mps,net_distance_m,duration_s,mean_torque_Nm,peak_torque_Nm,mean_action_norm,cost_of_transport,torso_vertical_osc_cm,n_feet_detected,duty_factor_mean,algo,episodes
+2329.5590651347816,967.6,3.018429864888007,145.5819546137787,48.38,263.70299108461256,398.55729861852734,1.758019939631892,46.074819551883344,9.442863938396247,4.0,0.0817291169451074,d4pg,5

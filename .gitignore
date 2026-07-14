@@ -1,0 +1,29 @@
+# LaTeX build artifacts (regenerate with pdflatex + bibtex)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.out
+*.toc
+*.synctex.gz
+*.run.xml
+main.pdf
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Training-resume artifacts (large, not needed to reproduce reported results)
+replay_buffer.pkl
+runs_smoke/
+
+# Editors / OS
+.DS_Store
+.texpadtmp/

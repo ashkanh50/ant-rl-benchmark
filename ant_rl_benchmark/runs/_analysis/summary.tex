@@ -1,0 +1,16 @@
+\begin{table}[H]
+  \centering
+  \caption{Performance summary on Ant-v4 (mean over seeds; $\pm$ across-seed std). Asymptotic = final 20\% of training.}
+  \label{tab:results_summary}
+  \begin{tabular}{lcccc}
+    \toprule
+    Algorithm & Seeds & Asymptotic return & AUC (norm.) & Across-seed std \\
+    \midrule
+    D4PG_FIXED & 3 & 1278 $\pm$ 285 & 1225 & 285 \\
+    DDPG & 3 & 856 $\pm$ 276 & 573 & 276 \\
+    D4PG & 3 & 766 $\pm$ 21 & 802 & 21 \\
+    A2C & 3 & -202 $\pm$ 257 & -19 & 257 \\
+    VANILLA_AC & 3 & -928 $\pm$ 1090 & -726 & 1090 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

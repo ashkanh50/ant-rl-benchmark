@@ -1,0 +1,22 @@
+# A2C (Stable-Baselines3): the standard on-policy actor-critic implementation,
+# with multi-step generalised advantage estimation (GAE) and RMSprop.
+algo: a2c
+env_id: Ant-v4
+total_steps: 1000000
+
+net_arch:                     # separate policy/value heads
+  pi: [128, 128]
+  vf: [128, 128]
+gamma: 0.99
+learning_rate: 0.0007
+n_steps: 8                    # rollout length per update (per environment)
+gae_lambda: 0.95
+ent_coef: 0.0
+vf_coef: 0.5
+max_grad_norm: 0.5
+use_rms_prop: true
+normalize: true               # observation + reward normalisation (VecNormalize)
+
+eval_freq: 25000
+eval_episodes: 5
+checkpoint_freq: 50000

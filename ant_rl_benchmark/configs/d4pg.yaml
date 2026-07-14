@@ -1,0 +1,28 @@
+# D4PG (custom implementation, src/algos/d4pg.py) with the narrow
+# value-distribution support [v_min, v_max] = [-10, 10] used in the reference
+# D4PG paper. This range is far too narrow for Ant returns (which reach the
+# hundreds), so the distributional critic cannot represent the true value
+# range: this configuration is expected to under-perform. Use
+# configs/d4pg_fixed.yaml for the corrected, fair comparison entry. See the
+# README "D4PG value support" note.
+algo: d4pg
+env_id: Ant-v4
+total_steps: 1000000
+
+net_arch: [400, 300]
+gamma: 0.99
+learning_rate: 0.0001
+buffer_size: 100000
+learning_starts: 10000
+batch_size: 64
+tau: 0.001
+n_steps: 5                    # n-step returns (original REWARD_STEPS = 5)
+
+n_atoms: 51
+v_min: -10                   # narrow support, too small for Ant (see note above)
+v_max: 10
+exploration_sigma: 0.3       # Gaussian exploration noise (original)
+
+eval_freq: 25000
+eval_episodes: 5
+checkpoint_freq: 50000

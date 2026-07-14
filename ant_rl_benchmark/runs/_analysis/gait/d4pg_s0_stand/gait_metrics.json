@@ -1,0 +1,144 @@
+{
+  "aggregate": {
+    "return": 752.4766957231861,
+    "length": 1000.0,
+    "forward_speed_mps": 0.005971067492052563,
+    "net_distance_m": 0.3009469495478596,
+    "duration_s": 50.0,
+    "mean_torque_Nm": 106.62394475697947,
+    "peak_torque_Nm": 247.28356166052632,
+    "mean_action_norm": 0.7108263085901736,
+    "cost_of_transport": 190.22380275267784,
+    "torso_vertical_osc_cm": 1.5887884285722533,
+    "n_feet_detected": 3.4,
+    "duty_factor_mean": 0.88415,
+    "algo": "d4pg",
+    "episodes": 5
+  },
+  "per_episode": [
+    {
+      "return": 755.6416240573438,
+      "length": 1000,
+      "forward_speed_mps": 0.0024795813762789006,
+      "net_distance_m": 0.11994978022580868,
+      "duration_s": 50.0,
+      "mean_torque_Nm": 105.20991338762056,
+      "peak_torque_Nm": 235.09740938303088,
+      "mean_action_norm": 0.7013994188904762,
+      "cost_of_transport": 370.64542801728663,
+      "torso_vertical_osc_cm": 2.1147559901529855,
+      "n_feet_detected": 3,
+      "duty_factor_mean": 0.9816666666666666,
+      "_feet_ids": [
+        4,
+        10,
+        13
+      ],
+      "_duty_per_foot": {
+        "4": 0.981,
+        "10": 0.985,
+        "13": 0.979
+      }
+    },
+    {
+      "return": 759.7347154211407,
+      "length": 1000,
+      "forward_speed_mps": 0.009592952461793532,
+      "net_distance_m": 0.478747807552391,
+      "duration_s": 50.0,
+      "mean_torque_Nm": 105.81920221608159,
+      "peak_torque_Nm": 241.7977526515616,
+      "mean_action_norm": 0.7054613435268402,
+      "cost_of_transport": 107.30452334501318,
+      "torso_vertical_osc_cm": 1.5309352487404368,
+      "n_feet_detected": 4,
+      "duty_factor_mean": 0.7355,
+      "_feet_ids": [
+        4,
+        7,
+        10,
+        13
+      ],
+      "_duty_per_foot": {
+        "4": 0.976,
+        "7": 0.001,
+        "10": 0.986,
+        "13": 0.979
+      }
+    },
+    {
+      "return": 750.7461066579726,
+      "length": 1000,
+      "forward_speed_mps": 0.00398746662543395,
+      "net_distance_m": 0.20772636794549615,
+      "duration_s": 50.0,
+      "mean_torque_Nm": 106.62178470698497,
+      "peak_torque_Nm": 258.21045105212465,
+      "mean_action_norm": 0.7108119419217109,
+      "cost_of_transport": 183.8776914089201,
+      "torso_vertical_osc_cm": 1.642156844452521,
+      "n_feet_detected": 3,
+      "duty_factor_mean": 0.987,
+      "_feet_ids": [
+        4,
+        10,
+        13
+      ],
+      "_duty_per_foot": {
+        "4": 0.986,
+        "10": 0.991,
+        "13": 0.984
+      }
+    },
+    {
+      "return": 746.2958839059952,
+      "length": 1000,
+      "forward_speed_mps": 0.007042390114214099,
+      "net_distance_m": 0.36499163686682246,
+      "duration_s": 50.0,
+      "mean_torque_Nm": 108.21391167368039,
+      "peak_torque_Nm": 246.5221336447812,
+      "mean_action_norm": 0.7214261266291142,
+      "cost_of_transport": 151.63934208160293,
+      "torso_vertical_osc_cm": 1.4361626814864188,
+      "n_feet_detected": 4,
+      "duty_factor_mean": 0.73325,
+      "_feet_ids": [
+        4,
+        7,
+        10,
+        13
+      ],
+      "_duty_per_foot": {
+        "4": 0.977,
+        "7": 0.003,
+        "10": 0.975,
+        "13": 0.978
+      }
+    },
+    {
+      "return": 749.9651485734786,
+      "length": 1000,
+      "forward_speed_mps": 0.00675294688254233,
+      "net_distance_m": 0.33331915514877963,
+      "duration_s": 50.0,
+      "mean_torque_Nm": 107.25491180052987,
+      "peak_torque_Nm": 254.79006157113332,
+      "mean_action_norm": 0.715032711982727,
+      "cost_of_transport": 137.65202891056623,
+      "torso_vertical_osc_cm": 1.219931378028904,
+      "n_feet_detected": 3,
+      "duty_factor_mean": 0.9833333333333334,
+      "_feet_ids": [
+        4,
+        10,
+        13
+      ],
+      "_duty_per_foot": {
+        "4": 0.982,
+        "10": 0.986,
+        "13": 0.982
+      }
+    }
+  ]
+}

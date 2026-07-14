@@ -1,0 +1,150 @@
+{
+  "aggregate": {
+    "return": 654.9287360288905,
+    "length": 341.8,
+    "forward_speed_mps": 3.1358386032022305,
+    "net_distance_m": 54.97823613168417,
+    "duration_s": 17.09,
+    "mean_torque_Nm": 321.7638921202809,
+    "peak_torque_Nm": 414.9301464883585,
+    "mean_action_norm": 2.1450926152841543,
+    "cost_of_transport": 62.46981476791525,
+    "torso_vertical_osc_cm": 12.5308647527974,
+    "n_feet_detected": 4.0,
+    "duty_factor_mean": 0.0676981457723284,
+    "algo": "d4pg",
+    "episodes": 5
+  },
+  "per_episode": [
+    {
+      "return": 722.0261261429421,
+      "length": 354,
+      "forward_speed_mps": 3.3239866545453953,
+      "net_distance_m": 58.78291015028696,
+      "duration_s": 17.7,
+      "mean_torque_Nm": 317.71394079191424,
+      "peak_torque_Nm": 420.8922473161672,
+      "mean_action_norm": 2.1180929403520574,
+      "cost_of_transport": 56.180122775413786,
+      "torso_vertical_osc_cm": 11.905489503227303,
+      "n_feet_detected": 4,
+      "duty_factor_mean": 0.06426553672316385,
+      "_feet_ids": [
+        4,
+        7,
+        10,
+        13
+      ],
+      "_duty_per_foot": {
+        "4": 0.0903954802259887,
+        "7": 0.059322033898305086,
+        "10": 0.08192090395480225,
+        "13": 0.025423728813559324
+      }
+    },
+    {
+      "return": 1444.6195013001009,
+      "length": 748,
+      "forward_speed_mps": 3.2297624162031986,
+      "net_distance_m": 120.75689430401326,
+      "duration_s": 37.4,
+      "mean_torque_Nm": 318.84367966656873,
+      "peak_torque_Nm": 418.57891046161245,
+      "mean_action_norm": 2.125624533324318,
+      "cost_of_transport": 59.32379695142847,
+      "torso_vertical_osc_cm": 11.6117890121769,
+      "n_feet_detected": 4,
+      "duty_factor_mean": 0.05915775401069519,
+      "_feet_ids": [
+        4,
+        7,
+        10,
+        13
+      ],
+      "_duty_per_foot": {
+        "4": 0.08021390374331551,
+        "7": 0.05614973262032086,
+        "10": 0.07085561497326204,
+        "13": 0.029411764705882353
+      }
+    },
+    {
+      "return": 76.49390117649983,
+      "length": 58,
+      "forward_speed_mps": 2.903424247698244,
+      "net_distance_m": 8.428866791418486,
+      "duration_s": 2.9000000000000004,
+      "mean_torque_Nm": 337.68793235673303,
+      "peak_torque_Nm": 418.0089859276801,
+      "mean_action_norm": 2.2512528793565156,
+      "cost_of_transport": 72.81794939365389,
+      "torso_vertical_osc_cm": 16.20486182377399,
+      "n_feet_detected": 4,
+      "duty_factor_mean": 0.07758620689655173,
+      "_feet_ids": [
+        4,
+        7,
+        10,
+        13
+      ],
+      "_duty_per_foot": {
+        "4": 0.08620689655172414,
+        "7": 0.05172413793103448,
+        "10": 0.15517241379310345,
+        "13": 0.017241379310344827
+      }
+    },
+    {
+      "return": 341.227838507607,
+      "length": 216,
+      "forward_speed_mps": 2.8013678148953183,
+      "net_distance_m": 30.148082374551535,
+      "duration_s": 10.8,
+      "mean_torque_Nm": 312.6568826443457,
+      "peak_torque_Nm": 398.98958722881446,
+      "mean_action_norm": 2.0843792149314173,
+      "cost_of_transport": 64.24079572316226,
+      "torso_vertical_osc_cm": 10.983420368005717,
+      "n_feet_detected": 4,
+      "duty_factor_mean": 0.07291666666666667,
+      "_feet_ids": [
+        4,
+        7,
+        10,
+        13
+      ],
+      "_duty_per_foot": {
+        "4": 0.12037037037037036,
+        "7": 0.06944444444444445,
+        "10": 0.07407407407407407,
+        "13": 0.027777777777777776
+      }
+    },
+    {
+      "return": 690.2763130173023,
+      "length": 333,
+      "forward_speed_mps": 3.420651882668997,
+      "net_distance_m": 56.77442703815061,
+      "duration_s": 16.650000000000002,
+      "mean_torque_Nm": 321.9170251418427,
+      "peak_torque_Nm": 418.1810015075185,
+      "mean_action_norm": 2.146113508456462,
+      "cost_of_transport": 59.78640899591785,
+      "torso_vertical_osc_cm": 11.948763056803097,
+      "n_feet_detected": 4,
+      "duty_factor_mean": 0.06456456456456457,
+      "_feet_ids": [
+        4,
+        7,
+        10,
+        13
+      ],
+      "_duty_per_foot": {
+        "4": 0.1021021021021021,
+        "7": 0.06606606606606606,
+        "10": 0.08108108108108109,
+        "13": 0.009009009009009009
+      }
+    }
+  ]
+}

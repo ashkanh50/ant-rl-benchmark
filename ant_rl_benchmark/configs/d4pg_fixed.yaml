@@ -1,0 +1,31 @@
+# D4PG with a corrected value-distribution support that brackets the actual
+# discounted-return range of Ant-v4. This is the fair comparison entry for
+# D4PG; configs/d4pg.yaml (support [-10, 10]) is the narrow-support arm of
+# the same ablation. v_max ~ 1000 comfortably covers Ant's discounted returns
+# (gamma=0.99); widen further only if a run saturates the top atom. n_atoms
+# is increased for resolution.
+algo: d4pg
+# Distinct run name: results go to <logdir>/d4pg_fixed/ and are labelled
+# d4pg_fixed in eval_log.csv, keeping them separate from the narrow-support
+# runs under <logdir>/d4pg/.
+name: d4pg_fixed
+env_id: Ant-v4
+total_steps: 1000000
+
+net_arch: [400, 300]
+gamma: 0.99
+learning_rate: 0.0001
+buffer_size: 100000
+learning_starts: 10000
+batch_size: 64
+tau: 0.001
+n_steps: 5
+
+n_atoms: 101
+v_min: -100
+v_max: 1000
+exploration_sigma: 0.3
+
+eval_freq: 25000
+eval_episodes: 5
+checkpoint_freq: 50000

@@ -1,0 +1,26 @@
+# Vanilla actor-critic: an on-policy actor-critic with a value-function baseline
+# and a one-step TD-error advantage (no GAE, no replay). It is realised with the
+# Stable-Baselines3 A2C engine at n_steps=1 and gae_lambda=1.0, so the advantage
+# reduces to the one-step TD error. It shares A2C's network, learning rate,
+# budget and normalisation and differs only in the advantage-estimation horizon,
+# isolating the effect of multi-step advantage estimation.
+algo: vanilla_ac
+env_id: Ant-v4
+total_steps: 1000000
+
+net_arch:                     # separate policy/value heads (matches A2C)
+  pi: [128, 128]
+  vf: [128, 128]
+gamma: 0.99
+learning_rate: 0.0007
+n_steps: 1                    # one-step rollout -> TD-error advantage
+gae_lambda: 1.0               # no GAE
+ent_coef: 0.0
+vf_coef: 0.5
+max_grad_norm: 0.5
+use_rms_prop: true
+normalize: true               # observation + reward normalisation (VecNormalize)
+
+eval_freq: 25000
+eval_episodes: 5
+checkpoint_freq: 50000

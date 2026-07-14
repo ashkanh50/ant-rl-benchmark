@@ -1,0 +1,22 @@
+algo: d4pg
+batch_size: 64
+buffer_size: 100000
+checkpoint_freq: 50000
+device: cuda
+env_id: Ant-v4
+eval_episodes: 5
+eval_freq: 25000
+exploration_sigma: 0.3
+gamma: 0.99
+learning_rate: 0.0001
+learning_starts: 10000
+n_atoms: 51
+n_steps: 5
+net_arch:
+- 400
+- 300
+seed: 1
+tau: 0.001
+total_steps: 1000000
+v_max: 10
+v_min: -10

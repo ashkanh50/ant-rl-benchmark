@@ -1,0 +1,24 @@
+# DDPG (Stable-Baselines3). Hyper-parameters follow standard literature
+# values for DDPG on continuous-control locomotion (Lillicrap et al., 2015),
+# rather than per-environment tuning.
+algo: ddpg
+env_id: Ant-v4
+total_steps: 1000000
+
+net_arch: [400, 300]          # SB3 DDPG default; matches the original actor/critic
+gamma: 0.99
+learning_rate: 0.0001         # original used 1e-4 for both actor and critic
+buffer_size: 100000
+learning_starts: 10000
+batch_size: 64
+tau: 0.001                    # original soft-update (1 - alpha), alpha = 1 - 1e-3
+train_freq: 1
+gradient_steps: 1
+
+exploration_type: ou          # Ornstein-Uhlenbeck, as in the original
+exploration_sigma: 0.2
+ou_theta: 0.15
+
+eval_freq: 25000              # deterministic evaluation cadence (env steps)
+eval_episodes: 5
+checkpoint_freq: 50000

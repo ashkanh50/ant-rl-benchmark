@@ -1,0 +1,21 @@
+# Reproducible setup. This exact combination is verified working on Colab
+# (GPU, CUDA 12.x, torch 2.11): SB3 2.3.2 + gymnasium 0.29.1 need numpy < 2.
+#
+# Installing numpy<2 on a modern Colab image prints a block of pip
+# "dependency conflict" ERRORs about preinstalled packages (opencv, jax, cupy,
+# rasterio, shap, ...). Those are EXPECTED and HARMLESS here: this project does
+# not import any of them, and torch/SB3/gymnasium/Ant-v4 all work with numpy 1.26.
+#
+# PyTorch is intentionally NOT pinned: on Colab use the preinstalled,
+# CUDA-matched torch. Locally, `pip install torch` is fine.
+
+stable-baselines3==2.3.2
+gymnasium[mujoco]==0.29.1
+numpy<2
+pyyaml>=6.0
+tensorboard>=2.12
+pandas>=2.0
+matplotlib>=3.7
+scipy>=1.10
+imageio>=2.31
+imageio-ffmpeg>=0.4

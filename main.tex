@@ -1,0 +1,909 @@
+% General directions - ***read carefully***
+% - in case of thesis derived from the internship work you must include 
+%   as co-supervisor the tutor assigned by the company
+%   this name ***must*** also be entered on https://lauree.unibo.it
+% - Do not split the thesis in multiple files, use only the present .tex file
+%   directions for bibliography are at the end of this document
+% - python code (or code in other languages) can be transformed 
+%   into LaTeX code, 
+%   example for python notebook: command 
+%   jupyter nbconvert --to latex <filename>.ipynb
+% - Prepare, as soon as possible, a tentative index, according to the structure below
+%   (feel free to change the structure if necessary); for each chapter provide, initially,
+%   a few sentences to describe your specific content
+%   Structure:
+%   - context of the thesis/internship
+%   - theoretical background, do not include topics already 
+%     studied in some course (for those use just a short mention and 
+%     bib references)
+%   - technological background, if any
+%   - development
+%   - description of experimental environment and of experiments, if any
+%     - in case of experiments, the code developed must be uploaded as a 
+%       github project and shared with claudio.sartori@unibo.it
+%     - the name of the github project must be the same as the name 
+%       of the overleaf project
+%     - include in github also the data sets used, if any
+%       or the web references to them
+%     - for company internships code and data sharing must be done only if 
+%       authorized by the company tutor
+%   - conclusions and future work
+% - Notify to prof. Sartori the availability on Overleaf of the tentative index by email 
+% - the thesis should be not less than 50 pages (loose constraint)
+% - a good draft should be made available to prof. Sartori not less than 
+%   3 weeks before the deadline for the thesis upload; intermediate releases every 
+%   three-four weeks are welcome
+% - never send files through email, sharing is done through *overleaf*
+%   for texts and *github* for code, send emails when there aree things to
+%   read and discuss; comments on the thesis will be made in Overleaf
+% - ask for appointments when necessary
+%%%%%%%%%%%%%
+
+\documentclass[12pt,a4paper,twoside,openright]{book}
+
+\raggedbottom
+
+\usepackage[utf8]{inputenc}
+%\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{newunicodechar}
+\newunicodechar{َ}{}
+\usepackage{style/isi_style_en}
+
+\usepackage{amsmath,amsfonts,amssymb,amsthm}
+\usepackage{caption}
+\usepackage[usenames]{color}
+\usepackage{enumerate}
+\usepackage{fancyhdr}
+\usepackage{fancyvrb}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{indentfirst}
+\usepackage{listings}
+\usepackage{marvosym}
+\usepackage{multicol}
+\usepackage{sectsty}
+\usepackage{subcaption}
+\usepackage{tocloft}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{adjustbox}
+
+
+\input{jupyter.tex}
+
+\hypersetup{%
+	pdfpagemode={UseOutlines},
+	bookmarksopen,
+	pdfstartview={FitH},
+	colorlinks,
+	linkcolor={black},
+	citecolor={black},
+	urlcolor={black}
+}
+
+\input{style/settings.tex}
+
+\universita{Alma Mater Studiorum -- Università di Bologna}
+\campus{}
+% \campus{Campus di Cesena}
+
+\scuola{School of Engineering}
+
+%\corsodilaurea{Corso di Laurea Magistrale in Ingegneria Informatica}
+\corsodilaurea{Master Degree in Artificial Intelligence}
+
+\titolo{Reinforcement Learning Algorithms for Robotic Locomotion}
+
+%\materia{Data Mining M}
+\materia{Machine Learning}
+
+\laureando{Ashkan Heidari}
+
+\relatore[\footnotesize Chiar.mo Prof.Ing.\normalsize]{Claudio Sartori}
+%\correlatoreB[Ing.]{Nome Cognome}
+
+\sessione{Second} % 'First', 'Second', 'Third'
+
+\annoaccademico{2026}
+
+\parolechiave % 5 keywords
+{Reinforcement Learning for Robotics}
+{Deep Reinforcement Learning (DRL)}
+{Actor–Critic Algorithms (A2C, DDPG, D4PG)}
+{MuJoCo Ant-v4 Legged Locomotion}
+{Continuous Control in High-Dimensional Action Spaces}
+
+
+\dedica{\emph{dedica}}
+
+\makeindex
+
+\begin{document}
+
+\frontmatter 
+
+\maketitle
+
+\tableofcontents\newpage
+
+\mainmatter
+
+\chapter{Introduction}
+\markboth{Introduction}{Introduction}
+
+\section{Background and Motivation}
+
+Legged robots represent a transformative technology with the potential to revolutionize mobility across domains inaccessible to conventional wheeled or tracked vehicles. Their ability to traverse complex, unstructured terrain—including stairwells, forest trails, construction sites, and disaster rubble—makes them uniquely suited for applications ranging from search and rescue operations and planetary exploration to industrial inspection and last-mile delivery in human-centric environments\cite{semini2011design}. This capability stems from their high degree of freedom, which allows them to adapt their gait and posture to navigate obstacles and uneven ground that would immobilize wheeled platforms. However, this very flexibility comes at a significant cost: the control problem becomes exponentially more complex.
+
+Unlike wheeled robots, which benefit from continuous ground contact and relatively simple dynamics, legged systems must contend with fundamentally challenging problems:
+\begin{itemize}
+	\item \textbf{Dynamic balance and stability:} Maintaining balance while moving involves constantly shifting the center of mass and managing angular momentum, requiring precise timing of foot placements and force applications. This is particularly challenging during dynamic motions like running or jumping \cite{pratt2012capturing}.
+	
+	\item \textbf{High-dimensional control:} A typical quadruped robot has 12 or more actuated degrees of freedom, creating a control space of substantial dimensionality where coordinated action is non-trivial \cite{hutter2016anymal}.
+	
+	\item \textbf{Hybrid dynamics:} Legged locomotion involves phases of contact and flight, with impacts and friction introducing discontinuities and non-linearities that complicate both modeling and control \cite{grizzle2014models}.
+	
+	\item \textbf{Energy efficiency constraints:} Biological systems achieve remarkable energy efficiency through evolved gait patterns and elastic energy storage \cite{schmitt2003mechanics}. Replicating this efficiency in robotic systems remains an open challenge, with implications for operational duration and payload capacity.
+\end{itemize}
+
+Traditional approaches to legged robot control have largely followed model-based paradigms. These methods typically involve:
+\begin{enumerate}
+	\item Developing detailed mathematical models of robot dynamics, often simplified through assumptions (e.g., rigid bodies, known contact models).
+	\item Designing controllers based on these models, such as zero-moment point (ZMP) controllers for bipeds \cite{vukobratovic2004zero} or model-predictive controllers for quadrupeds \cite{diedam2008online}.
+	\item Extensive parameter tuning and heuristic adjustments to handle model inaccuracies and real-world disturbances.
+\end{enumerate}
+
+While these approaches have achieved notable successes \cite{raibert2008bigdog}, they suffer from several limitations: they require accurate system identification, are sensitive to modeling errors, often lack adaptability to new environments or tasks, and typically demand significant engineering effort for each new robot morphology or operational scenario.
+
+The past decade has witnessed a paradigm shift with the rise of deep reinforcement learning (DRL) as a powerful alternative for robotic control. DRL's ability to learn complex behaviors directly from environmental interaction, without requiring explicit analytical models, has produced remarkable achievements: super-human performance in strategic games \cite{silver2016mastering}, dexterous manipulation of objects with anthropomorphic hands \cite{andrychowicz2020learning}, and most relevantly, highly agile locomotion in simulated environments \cite{heess2017emergence}.
+
+However, the rapid proliferation of DRL algorithms has created a new challenge for practitioners: a bewildering array of algorithmic variants—each with its own theoretical justifications, implementation details, and claimed advantages. Algorithms such as Deep Deterministic Policy Gradient (DDPG) \cite{lillicrap2015continuous}, Asynchronous Advantage Actor-Critic (A3C) \cite{mnih2016asynchronous}, Soft Actor-Critic (SAC) \cite{haarnoja2018soft}, Twin Delayed DDPG (TD3) \cite{fujimoto2018addressing}, and Distributional DDPG (D4PG) \cite{barth2018distributed} have all demonstrated success on various benchmarks. Yet, direct comparisons are often compromised by differences in implementation details, hyperparameter choices, network architectures, and evaluation protocols \cite{henderson2018deep}. This methodological fragmentation leaves roboticists facing a fundamental, practical question without a clear answer: \emph{Which reinforcement learning algorithm should I deploy on my specific robot for my particular task, and what performance characteristics—in terms of sample efficiency, asymptotic capability, training stability, and computational requirements—should I realistically expect?}
+
+This thesis confronts this question directly through a controlled empirical investigation. We focus specifically on actor-critic methods applied to quadrupedal locomotion—a domain where the choice of algorithm can significantly impact both research outcomes and practical deployment success. By conducting a controlled comparison under standardized conditions, we aim to provide evidence-based guidance for researchers and practitioners navigating the complex landscape of modern reinforcement learning algorithms.
+
+\subsection{Problem Statement}
+\label{subsec:problem}
+
+Given a quadrupedal robot with the following specifications:
+\begin{itemize}
+	\item \textbf{Morphology:} Ant robot with eight actuated joints (two per leg) controlling the legs, plus a free-floating torso contributing six unactuated degrees of freedom (position and orientation).
+	\item \textbf{State representation:} 27-dimensional observation vector including joint positions, joint velocities, and center-of-mass information.
+	\item \textbf{Action space:} 8-dimensional continuous torque commands for each joint.
+	\item \textbf{Task:} Locomotion on flat terrain, with reward encouraging forward velocity while minimizing energy consumption and maintaining stability.
+	\item \textbf{Environment:} MuJoCo physics simulator (Ant-v4 environment) \cite{todorov2012mujoco} with deterministic dynamics and full state observability.
+\end{itemize}
+
+We seek to determine the relative performance characteristics of four prominent actor-critic algorithm families:
+\begin{enumerate}
+	\item \textbf{Deep Deterministic Policy Gradient (DDPG):} An off-policy actor-critic algorithm for continuous control that combines deterministic policy gradients with experience replay and target networks \cite{lillicrap2015continuous}.
+	
+	\item \textbf{Advantage Actor-Critic (A2C):} The synchronous variant of A3C, an on-policy algorithm that uses parallel actors to collect experience and updates using the advantage function \cite{mnih2016asynchronous}.
+	
+	\item \textbf{Vanilla Actor-Critic with Value Baseline:} A basic actor-critic implementation that serves as a baseline, using a value function baseline to reduce variance in policy gradient updates.
+	
+	\item \textbf{Distributional DDPG (D4PG):} An extension of DDPG that learns the full distribution of returns rather than just their expectation, employing a distributional critic and n-step returns \cite{barth2018distributed}.
+\end{enumerate}
+
+The comparison will focus on multiple dimensions of algorithmic performance:
+\begin{itemize}
+	\item \textbf{Asymptotic performance:} The final capability achieved after extensive training, measured by episode return.
+	\item \textbf{Sample efficiency:} The rate at which performance improves with respect to the number of environment interactions.
+	\item \textbf{Training stability:} Consistency across different random seeds and resistance to catastrophic performance collapses during training.
+	\item \textbf{Emergent gait quality:} Characteristics of the learned locomotion pattern, including energy efficiency, symmetry, and robustness.
+	\item \textbf{Computational requirements:} Memory usage and computation time per training iteration.
+\end{itemize}
+
+To ensure that differences reflect \emph{algorithmic} properties rather than \emph{implementation} choices, all methods will be subjected to identical constraints: the same computational budget (1 million environment steps), the same random seeds (three), identical observation and action interfaces, the same evaluation protocol, and hyperparameters set to established literature defaults rather than per-environment tuning. This controlled experimental design enables meaningful, interpretable comparisons that can inform algorithm selection for similar locomotion tasks.
+
+\subsection{Research Objectives}
+\label{subsec:objectives}
+
+This thesis pursues the following specific research objectives:
+
+\textbf{O1. Quantify Sample-Efficiency Frontiers}
+\begin{itemize}
+	\item Measure the number of environment interactions required by each algorithm to reach a fixed return threshold.
+	\item Analyze learning curves to characterize the rate of improvement throughout training.
+	\item Compute sample efficiency metrics such as the area under the learning curve and time-to-threshold.
+\end{itemize}
+
+\textbf{O2. Establish an Asymptotic Performance Ranking}
+\begin{itemize}
+	\item Train each algorithm for a fixed budget (1M environment steps) and measure final performance as the mean evaluation return over the final 20\% of training.
+	\item Report the across-seed mean with t-based 95\% confidence intervals; with three seeds the study reports descriptive statistics and confidence intervals rather than null-hypothesis significance tests.
+	\item Report not only mean performance but also variance across random seeds to characterize reliability.
+\end{itemize}
+
+\textbf{O3. Analyse Training Stability}
+\begin{itemize}
+	\item Quantify inter-seed variance using metrics like coefficient of variation.
+	\item Monitor for catastrophic forgetting or performance collapses during training.
+	\item Examine how the D4PG value-distribution support range governs whether the distributional critic can represent the task's return scale, and the consequences for the learned behaviour.
+\end{itemize}
+
+\textbf{O4. Characterize Emergent Gaits and Locomotion Quality}
+\begin{itemize}
+	\item Analyse the learned locomotion patterns qualitatively through footfall (gait) diagrams.
+	\item Quantify gait characteristics:
+	\begin{itemize}
+		\item \textbf{Duty factor:} fraction of time each foot is in ground contact.
+		\item \textbf{Energy expenditure:} mean and peak actuator torque and mechanical cost of transport.
+		\item \textbf{Forward locomotion:} mean forward speed and net displacement over the episode.
+		\item \textbf{Postural stability:} vertical oscillation of the torso during locomotion.
+	\end{itemize}
+	\item Relate the gait measures to episode return, distinguishing genuine locomotion from survival without forward progress.
+\end{itemize}
+
+\textbf{O5. Develop and Release an Open-Source Benchmark}
+\begin{itemize}
+	\item Implement a reproducible training pipeline with modular, well-documented code.
+	\item Provide comprehensive hyperparameter configurations for all algorithms.
+	\item Release raw learning curves and analysis scripts to enable independent verification.
+	\item Create a benchmark that can serve as a baseline for future algorithm development in legged locomotion.
+\end{itemize}
+
+Through these objectives, this research aims to provide both specific insights about the compared algorithms and methodological contributions to the field of reinforcement learning for robotics.
+
+\subsection{Scope and Delimitations}
+\label{subsec:scope}
+
+To ensure a focused, manageable, and interpretable study, we deliberately limit the scope in the following ways:
+
+\begin{itemize}
+	\item \textbf{Morphological Specificity:} The study focuses on a single quadrupedal morphology (the Ant robot in MuJoCo). While this limits generalizability across different body plans, it enables deep analysis of algorithmic performance on a representative and challenging continuous control problem. The Ant's relatively simple design (compared to more complex humanoids or multi-legged robots) allows clearer attribution of performance differences to algorithms rather than morphological complexities.
+	
+	\item \textbf{Terrain Complexity:} Experiments are conducted on flat, rigid ground without height variations, compliant surfaces, or obstacles. This simplification isolates the fundamental locomotion challenge from the additional complexities of terrain adaptation. Future work can build on these baselines to study more complex terrains.
+	
+	\item \textbf{Perceptual Conditions:} We assume full state observability—the agent receives perfect information about joint positions, velocities, and body orientation. This eliminates the challenges of partial observability and sensor noise, allowing us to focus on control learning. In real robots, state estimation from raw sensors would be an additional layer of complexity.
+	
+	\item \textbf{Computational Budget:} Each algorithm is trained for 1 million timesteps. This fixed budget is the basis for comparison; it is not assumed sufficient for every method to reach its asymptotic performance, as on-policy methods in particular are known to require substantially more samples on this task. The budget represents a practical constraint for many research settings.
+	
+	\item \textbf{Hardware Validation:} This study is conducted entirely in simulation. While we acknowledge the critical importance of real-world validation (the sim-to-real transfer problem), we defer physical experiments to future work. Simulation allows for controlled, reproducible experiments with extensive statistical sampling that would be prohibitively expensive on physical hardware.
+	
+	\item \textbf{Algorithm Selection:} We focus on four representative actor-critic algorithms. Other important families (such as purely value-based methods like QR-DQN \cite{dabney2018distributional}, trust region methods like TRPO/PPO \cite{schulman2015trust, schulman2017proximal}, or model-based approaches like PETS \cite{chua2018deep}) are excluded to maintain focus. The selected algorithms represent important points in the design space: on-policy vs. off-policy, deterministic vs. stochastic policies, and expectation-based vs. distributional value learning.
+	
+	\item \textbf{Task Definition:} The locomotion task uses the standard Ant-v4 reward function from OpenAI Gym, which balances forward progress against control costs and stability penalties. While this is a standard benchmark, alternative reward formulations (e.g., more heavily weighted efficiency or different goal directions) might yield different algorithm rankings.
+\end{itemize}
+
+These delimitations create a well-defined experimental context that enables a controlled comparison while acknowledging avenues for future expansion. The trade-off between breadth and depth is intentional: by deeply analyzing a specific but representative case, we aim to produce insights that are both practically useful for similar problems and theoretically informative about algorithmic properties.
+
+\subsection{Thesis Structure}
+\label{subsec:structure}
+
+The remainder of this thesis is organised as follows:
+
+\textbf{Chapter 2 (Related Work)} reviews prior empirical comparisons of reinforcement learning algorithms and the benchmarking and reproducibility literature that motivate the experimental protocol adopted here.
+
+\textbf{Chapter 3 (Theoretical Background)} develops the concepts the experiments rely on, in a single progression: Markov decision processes, value functions, policy gradients, actor--critic methods, and the four algorithms compared in this work (vanilla actor--critic, A2C, DDPG, and D4PG), closing with a brief account of related methods that are not evaluated.
+
+\textbf{Chapter 4 (Technological Background)} describes the simulation stack used throughout: the MuJoCo physics engine, the Gymnasium interface, and the Ant-v4 task.
+
+\textbf{Chapter 5 (Development)} specifies the experimental methodology: the implementations, the fixed hyperparameters, the training and evaluation protocols, the reported metrics, and the reproducibility measures.
+
+\textbf{Chapter 6 (Experimental Results)} reports the comparison across the four algorithms and the D4PG value-support ablation: learning curves, asymptotic performance, sample efficiency, training stability, and gait characteristics.
+
+\textbf{Chapter 7 (Conclusions and Future Work)} summarises the findings and outlines directions for extending the study.
+
+\subsection{Expected Contributions}
+\label{subsec:contributions}
+
+This thesis aims to make the following contributions to the fields of reinforcement learning and legged robotics:
+
+\textbf{1. A Controlled Empirical Comparison of Actor-Critic Algorithms}
+\begin{itemize}
+	\item Provides a controlled evaluation of four actor-critic algorithm families on a standardized quadrupedal locomotion task.
+	\item Reports asymptotic performance, sample efficiency, and stability as descriptive statistics with $t$-based confidence intervals, rather than anecdotal point estimates.
+	\item Quantifies trade-offs between sample efficiency, asymptotic performance, and training stability in a controlled setting.
+\end{itemize}
+
+\textbf{2. Insights into Algorithmic Properties for Continuous Control}
+\begin{itemize}
+	\item Provides empirical evidence on how the distributional critic (D4PG) and its value-support range shape training stability and the resulting behaviour.
+	\item Clarifies the practical advantages and disadvantages of on-policy (A2C) versus off-policy (DDPG, D4PG) methods for locomotion.
+	\item Relates performance differences to algorithmic design choices (off-policy learning with experience replay and target networks, and the distributional critic with its value support) at the granularity the experimental design permits.
+\end{itemize}
+
+\textbf{3. Practical Guidance for Robotics Researchers and Practitioners}
+\begin{itemize}
+	\item Provides evidence-based recommendations for algorithm selection based on different priorities (sample efficiency vs. final performance, simulation-only vs. real-world deployment).
+	\item Highlights implementation details and hyperparameter sensitivities that significantly impact performance.
+	\item Offers a clear starting point for researchers new to applying RL for legged locomotion.
+\end{itemize}
+
+\textbf{4. An Open-Source, Reproducible Benchmark Suite}
+\begin{itemize}
+	\item Releases a complete training and evaluation pipeline as open-source software, lowering barriers to entry for new researchers.
+	\item Provides documented hyperparameter configurations, set from established literature values, that serve as baselines for future work.
+	\item Establishes a standardized benchmark for comparing new algorithms in legged locomotion.
+	\item Promotes reproducibility through detailed documentation and raw data release.
+\end{itemize}
+
+\textbf{5. Methodological Contributions to RL Evaluation}
+\begin{itemize}
+	\item Demonstrates the importance of multiple random seeds and confidence-interval reporting in RL evaluations.
+	\item Shows how a single hyper-parameter (the distributional value support) can determine whether a method locomotes at all, beyond what aggregate return reveals.
+	\item Illustrates the value of analyzing not just return but also gait characteristics for understanding learned behaviors.
+\end{itemize}
+
+By bridging the gap between algorithmic development and robotic application, this work aims to accelerate progress in learning-based control for legged systems. Rather than introducing yet another novel algorithm, we focus on a controlled evaluation of existing approaches to provide much-needed clarity and practical guidance. In doing so, we hope to contribute to more efficient, reliable, and ultimately deployable legged robotic systems capable of operating in the complex, unstructured environments for which they are uniquely suited.
+
+	
+	
+\chapter{Related Work}
+\label{chap:related_work}
+
+\section{Reinforcement Learning for Legged Locomotion}
+Deep reinforcement learning has produced locomotion controllers that are learned directly from interaction rather than hand-designed: simulated humanoids and quadrupeds acquire walking, running, and recovery behaviours from proprioceptive feedback and task rewards \cite{heess2017emergence, lillicrap2015continuous}, and several such policies have been transferred to physical quadrupeds \cite{hwangbo2019learning, lee2020learning}. Actor--critic methods dominate this setting because they operate natively in the continuous, high-dimensional action spaces that legged robots require \cite{lillicrap2015continuous, mnih2016asynchronous, barth2018distributed}. The present work stays within this family of methods on the MuJoCo Ant-v4 benchmark, but its contribution is comparative rather than a new controller.
+
+\section{Empirical Comparison and Reproducibility}
+A recurring finding in deep reinforcement learning is that reported performance depends heavily on implementation details, random seeds, and evaluation protocol: nominally identical algorithms can yield markedly different results across codebases and seed sets \cite{henderson2018deep, islam2017reproducibility, engstrom2020implementation, colas2018many}. For continuous control, MuJoCo-based suites such as Ant-v4 have become standard testbeds, yet sound conclusions still require matched budgets, multiple seeds, fixed hyperparameters, and a common evaluation procedure \cite{duan2016benchmarking, mahmood2018benchmarking, todorov2012mujoco}. These observations shape the protocol adopted here (a shared environment, reward, seed set, training budget, and deterministic evaluation across all algorithms), so that measured differences are attributable to the algorithms rather than to incidental implementation choices.
+
+\section{Actor--Critic Algorithms for Continuous Control}
+Within actor--critic research, off-policy continuous-control methods developed from DDPG toward variants such as TD3 and SAC \cite{lillicrap2015continuous, fujimoto2018addressing, haarnoja2018soft}; on-policy methods such as A2C and PPO remain common locomotion baselines \cite{mnih2016asynchronous, schulman2017proximal}; and distributional critics extend the DDPG family by modelling the return distribution rather than its mean \cite{barth2018distributed, bellemare2017distributional}. This thesis evaluates four points in that design space (a vanilla actor--critic with a value baseline, A2C, DDPG, and D4PG), ordered by increasing algorithmic machinery: multi-step advantage estimation, off-policy replay with a deterministic policy, and a distributional critic are introduced in turn (the granularity of these steps is examined in Chapter~\ref{ch:development}). The theoretical background for these methods is developed in the next chapter, where the remaining families are also placed in context as methods that are not evaluated here.
+
+\chapter{Theoretical Background}
+\label{chap:theoretical_background}
+
+This chapter develops the theory the experiments rely on, in a single progression: Markov decision processes, value functions, policy gradients, actor--critic methods, and the four algorithms compared in this work. Throughout, deep neural networks act as function approximators: a feed-forward network with ReLU hidden units maps the proprioceptive state vector to continuous torques (the actor) or to a value estimate (the critic), trained by stochastic gradient descent on the objectives introduced below \cite{konda2000actor, sutton2018reinforcement}. The notation used throughout is summarised in Table~\ref{tab:notation}. The chapter closes with a brief account of related methods that are not evaluated here.
+
+\begin{table}[H]
+  \centering
+  \caption{Notation used throughout this chapter.}
+  \label{tab:notation}
+  \begin{tabular}{ll}
+    \toprule
+    Symbol & Meaning \\
+    \midrule
+    $\mathcal{S},\ \mathcal{A}$ & state space, action space \\
+    $s_t,\ a_t,\ r_t$ & state, action, reward at step $t$ \\
+    $\mathcal{P}(s'\mid s,a)$ & state-transition kernel \\
+    $\mathcal{R}(s,a,s')$ & reward function \\
+    $\gamma$ & discount factor \\
+    $\pi_\theta(a\mid s)$ & stochastic policy with parameters $\theta$ \\
+    $\mu_\theta(s)$ & deterministic policy (DDPG, D4PG) \\
+    $J(\pi)$ & expected discounted-return objective \\
+    $G_t$ & return from step $t$ \\
+    $V^\pi(s),\ Q^\pi(s,a)$ & state- and action-value functions \\
+    $A^\pi(s,a)$ & advantage function \\
+    $\delta_t$ & temporal-difference error \\
+    $\hat{A}^{\mathrm{GAE}}_t,\ \lambda$ & GAE advantage and its decay parameter \\
+    $Z(s,a)$ & return distribution (D4PG critic) \\
+    $[v_{\min},v_{\max}],\ N$ & value-distribution support and number of atoms \\
+    $\phi,\ \phi^-$ & critic and target-critic parameters \\
+    $\mathcal{D}$ & experience-replay buffer \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Markov Decision Processes}
+\label{sec:mdp}
+
+Reinforcement learning is formalised as a Markov decision process (MDP), the tuple $(\mathcal{S}, \mathcal{A}, \mathcal{P}, \mathcal{R}, \gamma)$:
+\begin{itemize}
+	\item $\mathcal{S}$ is the state space; for Ant-v4 a state is the $27$-dimensional proprioceptive vector of joint positions and velocities and body pose supplied by the simulator.
+	\item $\mathcal{A}$ is the action space; for continuous control it is a subset of $\mathbb{R}^n$, here the $8$ joint torques.
+	\item $\mathcal{P}(s_{t+1}\mid s_t,a_t)$ is the state-transition kernel.
+	\item $\mathcal{R}(s_t,a_t,s_{t+1})$ is the reward function.
+	\item $\gamma \in [0,1)$ is the discount factor, which keeps the infinite-horizon return finite.
+\end{itemize}
+
+Acting under a policy $\pi(a\mid s)$, the agent maximises the expected discounted return
+\begin{equation}
+	J(\pi) = \mathbb{E}_{\pi,\mathcal{P}}\!\left[\sum_{k=0}^{\infty}\gamma^{k} r_{t+k}\right].
+\end{equation}
+Ant-v4 exposes the full proprioceptive state at every step, so the task is treated as a fully observable MDP rather than a partially observable one, and every method below operates directly on that state.
+
+\section{Value Functions and Bellman Equations}
+\label{sec:value_functions}
+
+The state-value function $V^\pi(s)=\mathbb{E}_\pi[G_t\mid s_t=s]$ and the action-value function $Q^\pi(s,a)=\mathbb{E}_\pi[G_t\mid s_t=s,a_t=a]$ measure the expected return from a state, or a state--action pair, under $\pi$. They satisfy the Bellman expectation equations
+\begin{align}
+	V^\pi(s) &= \sum_{a}\pi(a\mid s)\sum_{s'}\mathcal{P}(s'\mid s,a)\big[\mathcal{R}(s,a,s') + \gamma V^\pi(s')\big], \label{eq:bellman_v}\\
+	Q^\pi(s,a) &= \sum_{s'}\mathcal{P}(s'\mid s,a)\big[\mathcal{R}(s,a,s') + \gamma \textstyle\sum_{a'}\pi(a'\mid s')Q^\pi(s',a')\big], \label{eq:bellman_q}
+\end{align}
+and, for the optimal policy, the corresponding Bellman optimality equations obtained by replacing the average over actions with a maximisation \cite{bellman1954theory}. These recursions underlie temporal-difference (TD) learning: a critic is fitted to satisfy them by regressing its estimate onto a bootstrapped target, the mechanism every critic in this thesis uses. When the dynamics are known and the state space is small, value iteration and policy iteration solve the MDP exactly; the locomotion setting meets neither condition, which motivates the function-approximation methods that follow.
+
+\section{Policy Gradients}
+\label{sec:policy_gradients}
+
+Policy-gradient methods optimise a parameterised policy $\pi_\theta(a\mid s)$ directly. The policy gradient theorem expresses the gradient of $J$ without differentiating the unknown dynamics:
+\begin{equation}
+	\nabla_\theta J(\theta) = \mathbb{E}_{\pi_\theta}\!\left[\nabla_\theta \log\pi_\theta(a\mid s)\, Q^{\pi_\theta}(s,a)\right],
+	\label{eq:policy_gradient}
+\end{equation}
+so the gradient is an expectation estimable from sampled trajectories \cite{sutton2000policy, silver2014deterministic}. The Monte-Carlo estimator that replaces $Q^{\pi_\theta}$ with the observed return $G_t$ is REINFORCE: unbiased but high-variance \cite{williams1991function}.
+
+\textbf{Baselines and the advantage.} Subtracting a state-dependent baseline $b(s)$ from the return in Equation~\ref{eq:policy_gradient} leaves the gradient unbiased while reducing its variance. The standard choice $b(s)=V^\pi(s)$ gives the advantage $A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s)$, which measures how much better an action is than the policy's average behaviour in that state. A learned value function supplying this baseline is exactly the critic of the next section.
+
+\textbf{Generalised advantage estimation.} Estimating $A$ from a single TD error is low-variance but biased, whereas using the full return is unbiased but high-variance. Generalised advantage estimation (GAE) interpolates between the two with a decay parameter $\lambda$,
+\begin{equation}
+	\hat{A}^{\mathrm{GAE}(\gamma,\lambda)}_t = \sum_{l=0}^{\infty}(\gamma\lambda)^l \delta_{t+l},\qquad \delta_t = r_t + \gamma V(s_{t+1}) - V(s_t),
+\end{equation}
+recovering the one-step advantage at $\lambda=0$ and the Monte-Carlo advantage at $\lambda=1$ \cite{schulman2015high}.
+
+\textbf{Entropy regularisation.} Adding the policy entropy $\mathbb{H}(\pi_\theta(\cdot\mid s))$ to the objective, weighted by a coefficient $\beta$, discourages premature convergence to a near-deterministic policy and so sustains exploration during training \cite{williams1991function}.
+
+\section{Actor--Critic Methods}
+\label{sec:actor_critic}
+
+Actor--critic methods combine the two preceding ideas: an \emph{actor} $\pi_\theta$ is updated by a policy gradient, while a \emph{critic} ($V_\phi$ or $Q_\phi$) is fitted to Bellman targets and supplies the baseline or action-value the actor requires \cite{konda2000actor}. In the basic on-policy form the critic yields the TD error $\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)$, which serves both as the critic's regression signal and as the advantage estimate scaling the actor's update.
+
+Off-policy actor--critics that reuse past experience rely on two mechanisms, defined once here and shared by both deterministic methods in this thesis:
+\begin{itemize}
+	\item \textbf{Experience replay.} Transitions $(s,a,r,s')$ are stored in a buffer and sampled in minibatches, breaking the temporal correlation of consecutive samples and reusing each interaction many times, decisive when simulator steps are the dominant cost \cite{mnih2015human}.
+	\item \textbf{Target networks.} A slowly-tracking copy of the critic (and, for a deterministic policy, of the actor) supplies the bootstrap target $r + \gamma Q_{\phi^-}(s',\cdot)$, preventing the divergence that a target moving in lock-step with the trained network can cause \cite{mnih2015human, lillicrap2015continuous}.
+\end{itemize}
+
+All actors and critics here are multilayer perceptrons over the proprioceptive state: ReLU hidden layers; a $\tanh$ output for bounded deterministic torques (DDPG, D4PG) or a Gaussian head (the on-policy methods) for the actor; and a scalar (or, for D4PG, a distributional) output for the critic. No convolutional, recurrent, or attention components are required because the observation is a fixed-length vector rather than raw perception.
+
+\section{Selected Algorithms}
+\label{sec:selected_algorithms}
+
+The comparison spans four actor--critic methods that introduce, in order: a learned value baseline, multi-step advantage estimation, off-policy replay with a deterministic policy, and a distributional critic; Table~\ref{tab:algo_design} summarises their design properties.
+
+\begin{table}[H]
+  \centering
+  \caption{Design properties of the four evaluated algorithms.}
+  \label{tab:algo_design}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lcccc}
+    \toprule
+    Property & Vanilla AC & A2C & DDPG & D4PG \\
+    \midrule
+    Policy & stochastic & stochastic & deterministic & deterministic \\
+    On-/off-policy & on-policy & on-policy & off-policy & off-policy \\
+    Critic & $V$ (scalar) & $V$ (scalar) & $Q$ (scalar) & $Z$ (distributional) \\
+    Return target & 1-step TD & multi-step GAE & 1-step & $n$-step \\
+    Experience replay & no & no & yes & yes \\
+    Target networks & no & no & yes & yes \\
+    Exploration & stochastic policy & stochastic policy & OU action noise & Gaussian action noise \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\subsection{Vanilla Actor--Critic}
+\label{subsec:vanilla_ac}
+The simplest member is an on-policy actor--critic with a value-function baseline. A stochastic Gaussian policy and a scalar critic are updated from short rollouts: the critic regresses onto the one-step TD target, and the actor follows Equation~\ref{eq:policy_gradient} using the TD error as advantage. It employs neither multi-step advantage estimation nor experience replay, and therefore serves as the reference point against which the additional machinery of the other methods is measured.
+
+\subsection{Advantage Actor--Critic (A2C)}
+\label{subsec:a2c}
+A2C is the synchronous on-policy actor--critic that estimates the advantage over multi-step rollouts, optionally through GAE, and updates actor and critic together from the collected batch \cite{mnih2016asynchronous}. Relative to the vanilla baseline it adds multi-step, lower-variance advantage estimation; it remains on-policy and so does not reuse past transitions.
+
+\subsection{Deep Deterministic Policy Gradient (DDPG)}
+\label{subsec:ddpg}
+DDPG is an off-policy actor--critic for continuous control. The actor learns a deterministic policy $\mu_\theta:\mathcal{S}\to\mathcal{A}$ and the critic learns $Q_\phi(s,a)$ from replayed transitions against target networks; the actor follows the deterministic policy gradient
+\begin{equation}
+	\nabla_\theta J(\theta) \approx \mathbb{E}_{s\sim\mathcal{D}}\!\left[\nabla_\theta \mu_\theta(s)\,\nabla_a Q_\phi(s,a)\big|_{a=\mu_\theta(s)}\right],
+\end{equation}
+which propagates the critic's action-gradient into the policy \cite{lillicrap2015continuous, silver2014deterministic}. Because the policy is deterministic, exploration is injected as action noise (Section~\ref{sec:exploration}). Relative to the on-policy methods, DDPG adds experience replay and target networks.
+
+\subsection{Distributional DDPG (D4PG)}
+\label{subsec:d4pg}
+D4PG keeps the DDPG actor but replaces the scalar critic with a \emph{distributional} one that models the full return distribution $Z(s,a)$, with $Q(s,a)=\mathbb{E}[Z(s,a)]$, satisfying the distributional Bellman relation
+\begin{equation}
+	Z(s,a) \stackrel{D}{=} \mathcal{R}(s,a,s') + \gamma Z\big(s',\mu_\theta(s')\big).
+\end{equation}
+Following the categorical (C51) parameterisation, the return distribution is represented by probabilities over a fixed grid of atoms spanning a support $[V_{\min},V_{\max}]$, and the critic is trained by minimising the cross-entropy to the projected Bellman target \cite{bellemare2017distributional, barth2018distributed}; the implementation additionally uses $n$-step returns to propagate reward faster. The support $[V_{\min},V_{\max}]$ must bracket the returns the task actually produces; the consequence of a support that is too narrow for Ant is analysed in the experiments. Relative to DDPG, D4PG adds the distributional critic and $n$-step targets.
+
+\section{Exploration}
+\label{sec:exploration}
+
+Every method must balance exploration against exploitation. The on-policy methods explore through the stochasticity of their Gaussian policy, sampling actions from a learned distribution; the entropy-regularisation coefficient is set to zero in the configurations studied, so exploration relies on this policy stochasticity rather than an explicit entropy bonus. The deterministic methods instead add explicit action noise to the actor output during data collection, so that the replay buffer covers a neighbourhood of the current policy; the noise scale is a hyper-parameter trading coverage against the stability of the deterministic update \cite{lillicrap2015continuous, plappert2018parameter}. Adequate exploration is also a precondition for the critic to receive informative targets across the state--action space.
+
+\section{Related Methods Not Evaluated}
+\label{sec:related_methods}
+
+Several neighbouring methods inform the design space but are outside the comparison. Among value-based methods, the deep Q-network and its refinements (double Q-learning for overestimation bias \cite{van2016deep}, the dueling architecture \cite{wang2015dueling}, and prioritised replay \cite{schaul2015prioritized}) address discrete action spaces, and their categorical distributional form (C51) is the conceptual ancestor of the D4PG critic used here \cite{bellemare2017distributional}. Among on-policy methods, natural-gradient and trust-region updates (TRPO) and the clipped simplification PPO constrain the policy step for stability \cite{kakade2002natural, schulman2015trust, schulman2017proximal}. Among off-policy continuous-control methods, TD3 and SAC extend DDPG with twin critics, delayed updates, and entropy maximisation \cite{fujimoto2018addressing, haarnoja2018soft}. Finally, classical motion planning over configuration spaces \cite{lavalle2006planning} concerns map-based navigation rather than torque-level control and does not apply to the proprioceptive MDP studied here.
+
+\chapter{Technological Background}
+\label{chap:technological_background}
+
+All experiments are conducted in simulation. This chapter describes the stack on which the comparison is built (the MuJoCo physics engine, the Gymnasium interface, and the Ant-v4 task), and briefly places the work within reinforcement learning for robotics.
+
+\section{Simulation: MuJoCo, Gymnasium, and Ant-v4}
+\label{sec:simulation}
+
+\textbf{MuJoCo} (Multi-Joint dynamics with Contact) is a physics engine designed for articulated systems with frequent contact \cite{todorov2012mujoco}. It represents rigid-body dynamics in generalised (minimal) coordinates and resolves contact forces through a convex optimisation that stays numerically stable under the rich, intermittent foot contacts of legged motion \cite{todorov2014convex}. Its combination of physical fidelity and speed (millions of steps are cheap enough for repeated training runs) has made it a standard choice for continuous-control research, and it underlies the Ant-v4 task used here.
+
+\textbf{Gymnasium} provides the standard agent--environment interface used throughout \cite{brockman2016openai}. It exposes a uniform \texttt{reset}/\texttt{step} protocol with typed observation and action spaces, deterministic seeding, and explicit episode termination, so an algorithm applies to any conforming environment without modification \cite{duan2016benchmarking}. This uniformity is what makes a controlled comparison practical: every method here interacts with Ant-v4 through exactly the same interface and evaluation loop.
+
+\textbf{Ant-v4} is the locomotion task evaluated in this thesis \cite{wang2023mujoco}. The agent is a four-legged ``ant'' with eight torque-actuated joints (two per leg) attached to a free-floating torso (Figure~\ref{fig:ant}), which leaves it \emph{under-actuated}: the eight actuators must coordinate a body with more degrees of freedom than they directly drive. The observation is a $27$-dimensional proprioceptive vector of joint positions and velocities and torso pose; the action is the eight continuous joint torques, bounded to $[-1,1]$ and scaled by the actuator gears. The reward rewards forward velocity while penalising control effort and instability, and an episode terminates when the torso leaves a healthy range or a time limit is reached. GPU-parallel simulators such as Isaac Gym \cite{makoviychuk2021isaac} and Brax \cite{freeman2021brax} accelerate data collection further, but the widely-used MuJoCo Ant-v4 is retained here as the standard reference task.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\linewidth]{images/ant_render.pdf}
+  \caption{The MuJoCo Ant-v4 agent: a free-floating torso with four two-segment legs driven by eight torque-actuated joints. The $27$-dimensional observation is proprioceptive (joint angles and velocities and torso pose); the action is the eight joint torques.}
+  \label{fig:ant}
+\end{figure}
+
+\section{Reinforcement Learning in Robotics}
+\label{sec:rl_robotics}
+
+Reinforcement learning for robotics progressed from early low-dimensional, discrete-action problems toward high-dimensional continuous control once deep function approximation made it possible to learn directly from raw state \cite{kober2013reinforcement, mnih2015human}. For continuous control, deterministic and stochastic policy-gradient methods (DDPG and the on-policy trust-region family) brought torque-level control of simulated bodies within reach \cite{lillicrap2015continuous, schulman2017proximal}, and distributional critics later improved the stability of value learning \cite{bellemare2017distributional}. These are the methodological developments on which the algorithms compared in this thesis build.
+
+\chapter{Development}
+\label{ch:development}
+
+This chapter specifies the experimental methodology: the task, the four algorithm implementations, the fixed hyper-parameters, the training and evaluation protocols, the reported metrics, and the measures that make the results reproducible. The complete code, the configuration files that fix every hyper-parameter, and the random seeds are released as an open-source repository\footnote{\url{https://github.com/<user>/ant-rl-benchmark}}, so that every number in the following chapter can be regenerated from the logged data.
+
+\section{Environment and Task}
+
+All experiments use the \texttt{Ant-v4} environment of Gymnasium (version~$0.29$), simulated with the MuJoCo physics engine \cite{todorov2012mujoco}. The agent controls a quadruped with a central torso and four two-segment legs, giving eight actuated joints; the task specification is summarised in Table~\ref{tab:env_spec}.
+
+\textbf{Observation space.} The observation is a $27$-dimensional vector comprising the torso height, its orientation (quaternion) and linear/angular velocities, together with the eight joint angles and eight joint velocities. The absolute $x,y$ position of the torso and the external contact forces are excluded, so the policy acts on proprioceptive and orientation information alone.
+
+\textbf{Action space.} The action is an $8$-dimensional continuous vector with each component in $[-1,1]$, interpreted as a normalised torque applied to a joint actuator and scaled internally by the actuator gear. Normalisation places all joints on a common scale and lets the same network output range serve every algorithm.
+
+\textbf{Reward.} The per-step reward combines a forward-progress term (proportional to the torso velocity along the $x$ axis), a control cost that penalises large actions, and a constant healthy (survival) bonus awarded while the torso remains within a valid height range; an episode terminates early if the robot becomes unhealthy and is otherwise truncated at $1000$ steps. This composition rewards fast yet stable and energy-aware locomotion without prescribing any particular gait.
+
+\begin{table}[H]
+  \centering
+  \caption{Specification of the Ant-v4 task.}
+  \label{tab:env_spec}
+  \begin{tabular}{ll}
+    \toprule
+    Quantity & Value \\
+    \midrule
+    Simulator / interface & MuJoCo via Gymnasium~$0.29.1$ \\
+    Observation dimension & $27$ (proprioceptive) \\
+    \quad torso height, orientation & $1$, $4$ (quaternion) \\
+    \quad torso linear, angular velocity & $3$, $3$ \\
+    \quad joint angles, joint velocities & $8$, $8$ \\
+    Action dimension & $8$ continuous torques in $[-1,1]$ \\
+    Reward terms & forward progress, healthy bonus, control cost \\
+    Healthy (alive) bonus & $+1$ per timestep \\
+    Maximum episode length & $1000$ steps ($\approx 50$\,s) \\
+    Termination & torso leaves the healthy height range \\
+    Control timestep & $0.05$\,s (frame-skip $5$) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Algorithms and Implementations}
+
+Four actor--critic algorithms are compared, ordered by increasing algorithmic machinery (Figure~\ref{fig:ladder}). The steps of this ladder are not equally fine-grained. The first is a genuine single-mechanism change: A2C differs from the vanilla actor--critic only in the advantage estimator. The middle step crosses the on-policy/off-policy divide and, as is standard for that family, changes several coupled design choices at once -- a deterministic rather than stochastic policy, a replay buffer, target networks, and the network sizes and input-normalisation conventions of each family (Table~\ref{tab:hyperparams}) -- so differences across it are attributed to the off-policy design as a whole rather than to any single component. The final step adds two closely linked mechanisms, the distributional critic and $n$-step targets. The comparison therefore isolates individual mechanisms where adjacent methods permit it, and elsewhere contrasts standard, literature-faithful instantiations of the on- and off-policy families.
+
+\begin{itemize}
+	\item \textbf{Vanilla actor--critic} -- an on-policy method that updates a stochastic Gaussian policy from one-step rollouts using a learned value baseline, with the one-step temporal-difference error as the advantage.
+	\item \textbf{A2C} (Advantage Actor--Critic) \cite{mnih2016asynchronous} -- the same on-policy scheme with multi-step generalised advantage estimation in place of the one-step advantage.
+	\item \textbf{DDPG} (Deep Deterministic Policy Gradient) \cite{lillicrap2015continuous} -- an off-policy method that learns a deterministic policy and an action-value critic from a replay buffer, with target networks for stability.
+	\item \textbf{D4PG} (Distributional DDPG) \cite{barth2018distributed} -- a distributional extension of DDPG whose critic predicts a full categorical return distribution \cite{bellemare2017distributional} rather than a single expected value, combined with $n$-step returns.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{images/component_ladder.pdf}
+  \caption{The four compared algorithms, ordered by increasing algorithmic machinery. The outer steps change one or two identified mechanisms (the advantage estimator; the distributional critic with $n$-step targets), while the central step from A2C to DDPG crosses the on-policy/off-policy divide and bundles the coupled design choices standard to that family (replay buffer, target networks, deterministic policy).}
+  \label{fig:ladder}
+\end{figure}
+
+\textbf{Implementation.} The on-policy methods and DDPG use the Stable-Baselines3 library \cite{raffin2021stable}: the vanilla actor--critic and A2C share its synchronous advantage-actor--critic engine, differing only in the advantage horizon (a one-step rollout for the former, an eight-step rollout with generalised advantage estimation for the latter). D4PG, which Stable-Baselines3 does not provide, is implemented in PyTorch and integrated into the same harness. All four algorithms share an identical environment interface, evaluation procedure, logging schema and seeding discipline; only the learning rule differs. The two on-policy methods additionally normalise observations and rewards with running statistics -- the standard practice that keeps on-policy value targets well scaled -- whereas the off-policy methods learn from the raw environment. The actor and critic of DDPG and D4PG use two hidden layers of $400$ and $300$ units; the on-policy methods use separate policy and value heads of two $128$-unit layers. The principal hyper-parameters are listed in Table~\ref{tab:hyperparams}; they follow values established in the literature for these algorithms rather than per-environment tuning, so that no algorithm is privileged by environment-specific search.
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\caption{Principal hyper-parameters for each algorithm. A dash denotes a setting that does not apply. The value-support ablation (D4PG (wide)) re-runs D4PG with support $[-100,1\,000]$ and $101$ atoms, all else identical.}
+	\label{tab:hyperparams}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{lcccc}
+		\toprule
+		& Vanilla AC & A2C & DDPG & D4PG \\
+		\midrule
+		Implementation         & Stable-Baselines3 & Stable-Baselines3 & Stable-Baselines3 & PyTorch \\
+		Type                   & on-policy & on-policy & off-policy & off-policy, distributional \\
+		Actor / policy network & $128\text{-}128$ & $128\text{-}128$ & $400\text{-}300$ & $400\text{-}300$ \\
+		Critic / value network & $128\text{-}128$ & $128\text{-}128$ & $400\text{-}300$ & $400\text{-}300 \to 51$ atoms \\
+		Discount $\gamma$      & $0.99$ & $0.99$ & $0.99$ & $0.99$ \\
+		Learning rate          & $7\times10^{-4}$ & $7\times10^{-4}$ & $1\times10^{-4}$ & $1\times10^{-4}$ \\
+		Replay buffer          & -- & -- & $10^{5}$ & $10^{5}$ \\
+		Batch / rollout        & rollout $1$ & rollout $8$ & batch $64$ & batch $64$ \\
+		Target update $\tau$   & -- & -- & $10^{-3}$ & $10^{-3}$ \\
+		Advantage / $n$-step   & $1$-step TD & GAE $\lambda{=}0.95$ & -- & $5$-step \\
+		Obs./reward norm.      & yes & yes & -- & -- \\
+		Exploration            & stochastic policy & stochastic policy & OU noise ($\sigma{=}0.2$) & Gaussian ($\sigma{=}0.3$) \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+\subsection{Distributional Critic and Value Support}
+\label{sec:value-support}
+
+The D4PG critic approximates the return distribution as a categorical distribution over a fixed set of $N$ atoms evenly spaced on a support $[v_{\min}, v_{\max}]$, trained with the projected distributional Bellman update of \cite{bellemare2017distributional}. The support must bracket the range of achievable (discounted) returns: any return falling outside $[v_{\min}, v_{\max}]$ is clipped onto the boundary atom, so a support that is too narrow can leave the critic unable to represent the true value. Two configurations are therefore evaluated: the original narrow support $[-10,10]$ with $51$ atoms, and a corrected wide support $[-100,1\,000]$ with $101$ atoms that brackets the returns Ant actually produces (the atom count is raised so that the wider range retains a usable resolution of ${\sim}11$ per atom). All other hyper-parameters, seeds, and protocol are identical, so the pair isolates the effect of the value-distribution support from the rest of the algorithm; the consequences are analysed in the following chapter.
+
+\section{Training Protocol}
+
+Each algorithm configuration is trained for $10^{6}$ environment steps and repeated for three independent random seeds ($0$, $1$ and $2$); all results are reported as statistics over those seeds, with the across-seed variability quantified in Section~\ref{sec:metrics}. Training is carried out on a single GPU on the Google Colab platform.
+
+Two engineering measures make the runs dependable. First, each run periodically checkpoints the full model -- together with the replay buffer for the off-policy methods and the normalisation statistics for the on-policy methods -- and resumes automatically from the last checkpoint, so an interrupted session continues without loss or restart. Second, the unit of training budget is the \emph{environment step}, logged identically for all algorithms, so comparisons are made on equal interaction counts rather than wall-clock time.
+
+\section{Fair-Comparison Protocol}
+
+To support a valid comparison, the experimental design fixes the variables that would otherwise confound it \cite{henderson2018deep, islam2017reproducibility}:
+
+\begin{itemize}
+	\item \textbf{Equal budget.} Every algorithm is trained for the same number of environment steps ($10^{6}$).
+	\item \textbf{Identical evaluation.} Performance is measured by the mean undiscounted return of the \emph{deterministic} policy over five evaluation episodes, evaluated every $25{,}000$ steps for every algorithm and reset from a fixed set of evaluation seeds, so all algorithms face the same starting states. For the normalised on-policy methods the observation is transformed with the frozen running statistics before the policy acts, while the return is measured on the raw environment, keeping the metric identical across algorithms.
+	\item \textbf{Identical instrumentation.} All runs use the same logging schema and the same seeding of Python, NumPy and PyTorch, and record the exact resolved configuration used.
+\end{itemize}
+
+Where the algorithms differ intrinsically -- the on-policy methods use smaller networks suited to their rollout-based updates and normalise their inputs, whereas DDPG and D4PG are off-policy with replay -- these differences are documented in Table~\ref{tab:hyperparams}, while the controlled quantities (environment, budget, evaluation) are held identical.
+
+\section{Evaluation Metrics}
+\label{sec:metrics}
+
+The learned policies are characterised along three quantitative axes and one behavioural axis, with the reported quantities defined in Table~\ref{tab:metrics}:
+
+\begin{itemize}
+	\item \textbf{Asymptotic performance} -- the mean evaluation return over the final $20\%$ of training, averaged across seeds and reported with the across-seed standard deviation and a $t$-based $95\%$ confidence interval.
+	\item \textbf{Sample efficiency} -- the normalised area under the evaluation curve and, where a method reaches it, the number of steps required to first attain a fixed return threshold.
+	\item \textbf{Stability} -- the across-seed dispersion of final performance together with the within-run variability of the evaluation curve.
+	\item \textbf{Gait quality} -- forward speed, mechanical cost of transport, mean and peak actuator torque, vertical torso oscillation, and per-foot duty factor, the last computed directly from the MuJoCo contact stream (a foot is counted as in contact whenever a contact pair between its geom and a floor geom appears in that step's contact list, with no force threshold applied) and visualised as a footfall (gait) diagram.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{Definitions of the reported evaluation metrics. $T$ is the training budget ($10^6$ steps); $n$ the number of seeds; $s$ the across-seed standard deviation; and $m$, $g$, $d$ the agent mass, gravitational acceleration, and net distance travelled.}
+  \label{tab:metrics}
+  \begin{tabular}{lp{0.60\textwidth}}
+    \toprule
+    Metric & Definition \\
+    \midrule
+    Asymptotic return & Mean evaluation return over the final $20\%$ of training (steps $\geq 0.8\,T$), averaged across seeds. \\
+    AUC (normalised) & Area under the evaluation-return curve divided by $T$: the mean evaluation return over training. \\
+    Steps-to-threshold & First step at which the evaluation return reaches a fixed threshold ($1000$); undefined if never reached. \\
+    Across-seed std & Standard deviation of the per-seed asymptotic return (inter-run consistency). \\
+    Within-run std & Standard deviation of the evaluation return inside the final $20\%$ window, averaged across seeds (intra-run steadiness). \\
+    $95\%$ confidence interval & $t$-based half-width $t_{0.975,\,n-1}\, s/\sqrt{n}$ over the $n$ seeds. \\
+    Forward speed & Mean torso velocity along the forward ($x$) axis (m/s). \\
+    Net displacement & Net forward distance travelled over the episode (m). \\
+    Cost of transport & Dimensionless mechanical energy per unit weight-distance, $E/(m g d)$. \\
+    Mean / peak torque & Mean and maximum Euclidean norm of the actuator torques (N\,m). \\
+    Torso oscillation & Standard deviation of the torso height over the episode (cm). \\
+    Duty factor & Fraction of timesteps for which a foot is in ground contact. \\
+    Episode length & Number of environment steps before termination (out of $1000$); a proxy for staying upright. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Learning curves plot, at each evaluation step, the across-seed mean of the five-episode evaluation return with a $95\%$ confidence-interval band; no temporal (rolling-window) smoothing is applied, so the plotted variability is the genuine across-seed spread. Given three seeds, the analysis reports descriptive statistics and confidence intervals rather than null-hypothesis significance tests \cite{colas2018many, henderson2018deep}.
+
+\section{Reproducibility}
+
+The pipeline is designed so that the experimental section is fully regenerable. All hyper-parameters live in version-controlled configuration files; dependencies are pinned (Table~\ref{tab:software}); random seeds are fixed and logged; and every run writes an append-only record of its evaluation metric over time. A single analysis command consumes these records and produces the aggregated tables and figures used in the next chapter. The end-to-end pipeline (from configuration files to the reported tables, figures, and gait analysis) is summarised in Figure~\ref{fig:pipeline}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{images/pipeline.pdf}
+  \caption{The reproducible experimental pipeline. Configuration files fix every hyper-parameter and seed; training writes checkpoints and an append-only evaluation log; a single analysis step produces the tables and learning curves, and the best checkpoints feed the gait analysis.}
+  \label{fig:pipeline}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Software and experiment configuration for reproducibility.}
+  \label{tab:software}
+  \begin{tabular}{ll}
+    \toprule
+    Component & Version / setting \\
+    \midrule
+    Gymnasium & $0.29.1$ \\
+    MuJoCo & $3.x$ \\
+    Stable-Baselines3 & $2.3.2$ \\
+    PyTorch & $2.x$ (CUDA) \\
+    NumPy & $1.26$ ($<2$) \\
+    Hardware & single GPU (Google Colab) \\
+    Random seeds & $0,\ 1,\ 2$ \\
+    Budget per run & $10^{6}$ environment steps \\
+    Evaluation cadence & every $25{,}000$ steps, $5$ episodes \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\chapter{Experimental Results}
+\label{ch:results}
+
+This chapter reports the outcome of the benchmark defined in Chapter~\ref{ch:development}: four actor--critic algorithms (vanilla actor--critic, A2C, DDPG, and D4PG) trained on Ant-v4 for $1$\,M environment steps with three random seeds each, under a shared evaluation protocol, plus the D4PG value-support ablation (the identical algorithm re-trained with the corrected wide support) for three further seeds (fifteen runs in total). Throughout, \emph{D4PG (wide)} denotes the corrected-support configuration and the unqualified D4PG the original narrow-support one. Results are presented in four parts: learning performance (Section~\ref{sec:learning-performance}), training stability (Section~\ref{sec:stability}), a gait characterisation of the learned policies (Section~\ref{sec:gait}), and the value-support analysis that ties them together (Section~\ref{sec:value-support-results}). All aggregate quantities are reported with $t$-based $95\,\%$ confidence intervals across the three seeds; with only three seeds these intervals are wide, and the analysis is therefore descriptive rather than based on null-hypothesis significance testing.
+
+\section{Learning Performance}
+\label{sec:learning-performance}
+
+Table~\ref{tab:asymptotic} summarises asymptotic performance, defined as the mean evaluation return over the final $20\,\%$ of training, together with the normalised area under the learning curve (AUC) as a sample-efficiency measure. The off-policy runs reach positive returns, whereas the two on-policy methods remain net-negative within the $1$\,M-step budget. D4PG (wide) attains the highest asymptotic mean ($1\,278$, $\pm 709$ CI) and by a clear margin the highest AUC ($1\,225$); DDPG follows ($856 \pm 687$); the narrow-support D4PG posts a lower mean ($766$) with a far narrower interval ($\pm 53$). The overlapping intervals mean the D4PG (wide)--DDPG ordering is indicative rather than conclusive; the gait analysis below separates the methods behaviourally. A2C and the vanilla actor--critic baseline do not learn a productive policy at this budget, the baseline collapsing entirely on one seed.
+
+\begin{table}[H]
+	\centering
+	\caption{Asymptotic performance (mean over the final $20\,\%$ of training) and sample efficiency on Ant-v4. Intervals are $t$-based $95\,\%$ confidence intervals over three seeds.}
+	\label{tab:asymptotic}
+	\begin{tabular}{lccc}
+		\toprule
+		Algorithm & Asymptotic return & $95\,\%$ CI & AUC (norm.) \\
+		\midrule
+		D4PG (wide) & $1\,278$ & $\pm 709$ & $\mathbf{1\,225}$ \\
+		DDPG & $856$ & $\pm 687$ & $573$ \\
+		D4PG (narrow) & $766$ & $\pm 53$ & $802$ \\
+		A2C & $-202$ & $\pm 638$ & $-19$ \\
+		Vanilla actor--critic & $-928$ & $\pm 2\,708$ & $-726$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Per-seed asymptotic return (mean over the final $20\%$ of training). The across-seed mean and $t$-based $95\%$ confidence interval match Table~\ref{tab:asymptotic}.}
+  \label{tab:perseed}
+  \begin{tabular}{lcccc}
+    \toprule
+    Algorithm & Seed 0 & Seed 1 & Seed 2 & Mean $\pm$ 95\% CI \\
+    \midrule
+    D4PG (wide) & $1\,040$ & $1\,594$ & $1\,200$ & $1\,278 \pm 709$ \\
+    DDPG & $596$ & $1147$ & $825$ & $856 \pm 687$ \\
+    D4PG (narrow) & $784$ & $772$ & $743$ & $766 \pm 53$ \\
+    A2C & $-74$ & $-498$ & $-35$ & $-202 \pm 638$ \\
+    Vanilla actor--critic & $-95$ & $-2162$ & $-527$ & $-928 \pm 2708$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Figure~\ref{fig:learning_curves} shows the evaluation return against environment steps (mean and $95\,\%$ CI over seeds, without temporal smoothing). The off-policy methods rise within the first ${\sim}150$\,k steps and then separate in character: the narrow-support D4PG settles into a narrow band around $750$--$800$, DDPG follows a noisier trajectory with a wide inter-seed envelope, and D4PG (wide) climbs past both, with per-seed evaluation peaks above $2\,100$ on every seed. D4PG (wide) is also the quickest to a return of $1\,000$, crossing it on all three seeds between $175$\,k and $375$\,k steps (mean $275$\,k), where DDPG first crosses at ${\approx}\,700$\,k and the narrow-support D4PG never does. Late in training the D4PG (wide) curve grows markedly less steady (one seed's evaluation collapses near the $1$\,M-step mark), an instability examined in the next section. The on-policy curves hover near zero, with the vanilla baseline dipping sharply on its unstable seed.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\linewidth]{images/learning_curves.pdf}
+	\caption{Evaluation return versus environment steps on Ant-v4 (mean $\pm$ $95\,\%$ CI over three seeds, no temporal smoothing).}
+	\label{fig:learning_curves}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{images/final_performance.pdf}
+	\caption{Asymptotic return (mean over the final $20\,\%$ of training) by algorithm; error bars show the across-seed standard deviation.}
+	\label{fig:final_performance}
+\end{figure}
+
+\section{Training Stability}
+\label{sec:stability}
+
+Performance alone does not capture the reliability of training, which differs markedly across the methods. Two complementary measures are reported: the across-seed standard deviation of asymptotic return (inter-run consistency) and the mean within-run standard deviation of evaluation return over the final $20\,\%$ of training (intra-run steadiness). The narrow-support D4PG is by far the most stable on both, with an across-seed standard deviation of $21$ and a within-run standard deviation of $52$, but, as the gait analysis below shows, this is the stability of a degenerate optimum. DDPG is an order of magnitude less stable ($276$ across seeds, $515$ within run), reflecting both seed sensitivity and large fluctuations late in training, and D4PG (wide) sits at the same level ($285$ across seeds, $490$ within run): its evaluation fluctuates strongly late in training and on one seed collapses near the $1$\,M-step mark. The on-policy methods range from intermediate to poor, the vanilla baseline being dominated by a single collapsed seed (across-seed standard deviation $1\,090$); the individual seed values are listed in Table~\ref{tab:perseed}.
+
+A further indicator is episode length at evaluation: an Ant episode runs for up to $1\,000$ steps and terminates early when the torso leaves its healthy range (a fall). The narrow-support D4PG completes full $1\,000$-step episodes on all three seeds, whereas DDPG's best policies terminate early on two of three seeds, D4PG (wide)'s on one to two (mean episode lengths $654$--$1\,000$ for its best policies, $340$--$816$ for its final checkpoints), and the on-policy policies frequently fall within tens of steps. The narrow-support D4PG therefore keeps the agent upright far more reliably than any other method. As the next section shows, however, staying upright is not the same as moving.
+
+\section{Gait Characterisation}
+\label{sec:gait}
+
+Episode return on Ant-v4 conflates two very different behaviours, because the reward includes an alive bonus of one unit per timestep (up to $1\,000$ over a full episode) in addition to a forward-progress term proportional to displacement. A policy that merely remains standing therefore accrues a large return without locomoting. To separate survival from locomotion, each method's strongest policy was rolled out for five episodes and analysed physically: forward speed, net displacement, episode length, and per-foot ground-contact duty factor. Table~\ref{tab:gait} reports the results.
+
+\begin{table}[H]
+	\centering
+	\caption{Gait metrics of each method's strongest policy on Ant-v4 (mean over five evaluation episodes); for the narrow-support D4PG the converged final policy is shown, its peak checkpoints being behaviourally identical (standing). Episode length is out of a maximum of $1\,000$ steps ($50$\,s); a value below the maximum indicates the agent fell. Speeds and distances are along the forward axis.}
+	\label{tab:gait}
+	\begin{tabular}{llcccc}
+		\toprule
+		Algorithm & Policy & Speed (m/s) & Distance (m) & Ep.\ length & Duty factor \\
+		\midrule
+		DDPG & seed 0 & $1.10$ & $19.0$ & $646$ & $0.21$ \\
+		DDPG & seed 1 & $2.65$ & $111.9$ & $871$ & $0.09$ \\
+		DDPG & seed 2 & $1.86$ & $34.5$ & $447$ & $0.16$ \\
+		D4PG (narrow) & seed 0 & $0.006$ & $0.30$ & $1\,000$ & $0.88$ \\
+		D4PG (narrow) & seed 1 & $0.004$ & $0.21$ & $1\,000$ & $0.88$ \\
+		D4PG (narrow) & seed 2 & $0.005$ & $0.26$ & $1\,000$ & $0.99$ \\
+		D4PG (wide) & seed 0 & $3.02$ & $145.6$ & $968$ & $0.08$ \\
+		D4PG (wide) & seed 1 & $3.25$ & $161.9$ & $1\,000$ & $0.08$ \\
+		D4PG (wide) & seed 2 & $2.93$ & $104.7$ & $654$ & $0.07$ \\
+		A2C & seed 0 & $0.10$ & $2.0$ & $744$ & $0.29$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+The decomposition is stark. DDPG's best policies genuinely locomote: seed~1 advances at $2.65$\,m/s over $112$\,m in a single episode (its best evaluation return reached ${\approx}\,2\,756$), and all three seeds move at $1$--$2.7$\,m/s. Their low duty factors ($0.09$--$0.21$) and early episode terminations ($447$--$871$ steps) indicate a fast but unstable bounding-style gait in which the torso and limbs intermittently strike the ground and the agent eventually falls. In contrast, every narrow-support D4PG policy (both peak and converged checkpoints) is effectively stationary: forward speeds of ${\sim}\,0.005$\,m/s and net displacements below half a metre over a full $50$-second episode, with duty factors near $0.9$ (feet planted almost continuously). Its ${\sim}\,750$ return is thus almost entirely the alive bonus: it has learned to stand and balance, not to walk. The A2C peak policy is likewise near-stationary ($0.10$\,m/s, $2$\,m). D4PG (wide) resolves the contrast in favour of locomotion: its best policies walk on all three seeds at $2.9$--$3.2$\,m/s over $105$--$162$\,m (faster and more consistent across seeds than DDPG) with duty factors of $0.07$--$0.08$ indicating the same dynamic gait family. Its final $1$\,M-step checkpoints still walk at $3.1$--$3.3$\,m/s but fall earlier on two seeds (mean episode lengths $340$--$816$ steps), so the late-training drop in evaluation return reflects the fragility of a fast gait, not a reversion to standing.
+
+Figure~\ref{fig:gait} contrasts the behaviours through footfall diagrams: the DDPG and D4PG (wide) policies show sparse, intermittent contacts consistent with a dynamic gait, whereas the narrow-support D4PG policy shows near-continuous contact consistent with standing.
+
+\begin{figure}[H]
+	\centering
+	\begin{subfigure}{0.48\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{images/gait_ddpg_walk.pdf}
+		\caption{DDPG (seed 1): walking}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}{0.48\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{images/gait_d4pg_stand.pdf}
+		\caption{D4PG narrow (seed 0): standing}
+	\end{subfigure}
+
+	\vspace{0.5em}
+	\begin{subfigure}{0.48\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{images/gait_d4pg_fixed_walk.pdf}
+		\caption{D4PG wide (seed 1): walking}
+	\end{subfigure}
+	\caption{Footfall diagrams (black = foot--ground contact) for a walking DDPG policy, the standing narrow-support D4PG, and the walking wide-support D4PG. Sparse, intermittent contacts indicate a dynamic gait; near-continuous contact indicates standing.}
+	\label{fig:gait}
+\end{figure}
+
+\section{The D4PG Value Support}
+\label{sec:value-support-results}
+
+D4PG's convergence to standing under the narrow support is explained by saturation. That configuration places the categorical critic's atoms on $[-10, 10]$, following the original implementation, while Ant's discounted returns reach the hundreds, so the $n$-step target values are clipped at the top atom for essentially all competent states (Figure~\ref{fig:value_support}). The critic can then no longer rank a walking state above a standing one (both saturate the support), and the policy gradient loses the signal that would drive it toward locomotion, leaving the easily-reached standing optimum. This also accounts for that configuration's exceptional stability: all seeds converge to the same saturated, low-variance solution. The narrow-support result is therefore not a fair assessment of D4PG as an algorithm but of this configuration of it: with a support that cannot represent the task's return scale, no distributional critic could rank walking above standing. The D4PG (wide) run tests this account directly, and the result strongly supports it: with the support widened to $[-100, 1\,000]$ and all else identical, the same algorithm walks on every seed (Table~\ref{tab:gait}), attains the highest asymptotic return and AUC in the study (Table~\ref{tab:asymptotic}), and reaches a return of $1\,000$ earlier than any other method. The correction also re-introduces DDPG-like late-training instability, consistent with the narrow configuration's stability having been the stability of a degenerate optimum rather than a virtue of the distributional critic.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{images/value_support.pdf}
+  \caption{Why the narrow-support D4PG converges to standing, and the corrected support fixes it. The narrow critic represents values only on $[-10,10]$ ($51$ atoms, red sliver near zero), yet the returns Ant actually produces lie in the hundreds to thousands, so every competent state's value clips at the top atom and the critic cannot rank walking above standing. The corrected support $[-100,1\,000]$ ($101$ atoms, shaded band) brackets the achievable returns; trained with it, the same algorithm attains the highest asymptotic return in the study.}
+  \label{fig:value_support}
+\end{figure}
+
+\section{Discussion}
+\label{sec:results-discussion}
+
+Two findings stand out. First, within a $1$\,M-step budget the decisive factor is off-policy versus on-policy learning: replay and target networks (DDPG, D4PG) yield functional control, while the on-policy methods (vanilla actor--critic, A2C) do not converge to a useful policy at this budget, a budget-conditional statement, since on-policy methods are known to require substantially more samples on MuJoCo locomotion. Second, and more important methodologically, episode return is a misleading proxy on Ant: the alive bonus lets a standing policy score in the same range as a walking one. Ranking the algorithms by return alone would place the narrow-support D4PG and DDPG close together, yet the gait analysis shows they have learned qualitatively different behaviours: stable standing versus unstable walking. Reporting locomotion metrics, not only return, is therefore essential on this task. The D4PG pair sharpens both points: apparent stability can reflect convergence to a degenerate optimum rather than robust learning, and a single mis-scaled hyper-parameter (here the value support) determined whether the method locomoted at all \cite{engstrom2020implementation, henderson2018deep}. Correcting that one setting turned the standing policy into the fastest walker in the study, so the standing result speaks to the narrow-support configuration, not to D4PG as an algorithm.
+
+\chapter{Conclusions and Future Work}
+\label{ch:conclusions}
+
+\section{Summary}
+\label{sec:summary}
+
+This thesis presented a controlled, reproducible comparison of four actor--critic algorithms (vanilla actor--critic, A2C, DDPG, and D4PG) on the Ant-v4 locomotion task, under a shared environment, evaluation protocol, and compute budget ($1$\,M steps, three seeds), together with a value-support ablation that re-trains D4PG with a corrected wide support (fifteen runs in total). The contributions are:
+
+\begin{enumerate}[label=\textbf{C\arabic*.}, leftmargin=*]
+	\item \textbf{A fair benchmark with an honest statistical treatment.} All methods share one evaluation protocol and one analysis pipeline; results are reported with $t$-based $95\,\%$ confidence intervals and, given three seeds, are interpreted descriptively rather than through significance tests.
+	\item \textbf{An off-policy/on-policy separation at fixed budget.} The off-policy runs (DDPG and both D4PG configurations) reach positive returns within $1$\,M steps, whereas the on-policy methods (A2C, vanilla actor--critic) do not converge to a useful policy at this budget.
+	\item \textbf{Return is not locomotion on Ant.} Because the reward includes a per-step alive bonus, a standing policy scores comparably to a walking one. Gait analysis shows that DDPG's best policies walk ($1$--$2.7$\,m/s) but unstably, while the narrow-support D4PG converges to stable standing (${<}\,0.01$\,m/s). This distinction is invisible in the return alone.
+	\item \textbf{A mechanism for D4PG's behaviour, supported by intervention.} D4PG's narrow value-distribution support $[-10, 10]$ saturates against Ant's hundreds-scale returns, removing the critic's ability to prefer walking over standing, accounting for both its non-locomotion and its low variance. Re-training with the corrected support $[-100, 1\,000]$, all else identical, restores locomotion on every seed (${\sim}3$\,m/s) and yields the highest asymptotic return in the study, while re-introducing DDPG-like instability. The standing result therefore characterised the narrow configuration, not the algorithm; the intervention (three seeds, changing support range and atom count together, Section~\ref{sec:limitations}) is strong evidence for the saturation account rather than a proof of it.
+	\item \textbf{An open, reproducible pipeline.} The full training, evaluation, and analysis code, with fixed seeds, pinned dependencies, and the hyper-parameters of Chapter~\ref{ch:development}, is provided as an accompanying repository.\footnote{\url{https://github.com/<user>/ant-rl-benchmark}}
+\end{enumerate}
+
+\section{Implications}
+\label{sec:implications}
+
+The results carry two practical lessons. For \emph{evaluation}, return-based rankings on alive-bonus tasks such as Ant can be misleading, and behavioural metrics (speed, displacement, gait) should accompany return whenever the reward mixes survival and progress. For \emph{algorithm comparison}, apparent stability is not by itself evidence of good learning: the narrow-support D4PG is the most stable method here precisely because it converges to a degenerate standing solution, and the corrected-support run shows the converse: once the critic can rank locomotion, the same algorithm becomes the strongest method in the study at the price of DDPG-like instability. The off-policy advantage at this budget is consistent with the known sample inefficiency of on-policy methods on MuJoCo locomotion, and the decisive role of the value support echoes broader findings that implementation and hyper-parameter details can dominate nominal algorithmic differences \cite{engstrom2020implementation, henderson2018deep}.
+
+\section{Limitations}
+\label{sec:limitations}
+
+\begin{enumerate}[label=\arabic*., leftmargin=*]
+	\item \textbf{Three seeds.} Confidence intervals are wide and no significance testing is performed; reported differences are indicative, not conclusive \cite{colas2018many, henderson2018deep}.
+	\item \textbf{Single budget.} All conclusions are conditional on $1$\,M steps; the on-policy methods in particular may improve substantially with more samples.
+	\item \textbf{Support-ablation granularity.} The corrected-support run changes the support range and the atom count together ($[-10,10]$/$51$ atoms versus $[-100,1\,000]$/$101$ atoms); the saturation analysis attributes the effect to the range, but a sweep separating range from resolution was not performed.
+	\item \textbf{Single task and morphology.} Results are specific to flat-terrain Ant-v4 with its default reward; other morphologies, terrains, or reward formulations may rank the methods differently.
+	\item \textbf{Simulation only.} No physical-hardware validation was performed.
+\end{enumerate}
+
+\section{Future Work}
+\label{sec:future}
+
+\begin{enumerate}[label=\textbf{F\arabic*.}, leftmargin=*]
+	\item \textbf{Map the value-support sensitivity.} With the corrected support validated, sweep the support range and atom count separately to disentangle range from resolution, and add prioritised replay (the one D4PG component not enabled here) to complete the algorithm's standard configuration.
+	\item \textbf{More seeds and longer budgets.} Increase the seed count to narrow confidence intervals, and extend training to give the on-policy methods a fairer asymptotic comparison.
+	\item \textbf{Stronger continuous-control baselines.} Add SAC and TD3 \cite{haarnoja2018soft, fujimoto2018addressing}, and a tuned PPO \cite{schulman2017proximal}, the standard high-performing methods on MuJoCo locomotion.
+	\item \textbf{Behaviour-aware evaluation.} Adopt locomotion metrics (speed, cost of transport, duty factor) as primary reporting quantities alongside return, and detect or penalise survival-only policies during model selection.
+	\item \textbf{Terrain and transfer.} Extend the benchmark to varied terrain and examine robustness and sim-to-real transfer for the policies that achieve genuine locomotion.
+\end{enumerate}
+
+\section{Closing Remarks}
+\label{sec:closing}
+
+A controlled comparison on a single task yielded a result that a leaderboard of returns would have hidden: on Ant-v4 within $1$\,M steps, off-policy methods learn functional control while on-policy methods do not, and the most stable method had in fact learned to stand rather than to walk. Widening a single hyper-parameter (the distributional critic's value support) turned that standing policy into the fastest walker in the study, lending strong support to the mechanism behind the anomaly. The value of the study lies less in ranking the algorithms than in the methodology that exposed and then explained this (a shared protocol, honest uncertainty reporting, behavioural analysis of the learned policies, and a directly tested mechanism), and in the reproducible pipeline that makes the comparison straightforward to extend.
+
+
+%% RINGRAZIAMENTI
+\chapter*{Credits}
+\addcontentsline{toc}{chapter}{Credits}
+\markboth{Credits}{Credits}
+
+Thanks to ...
+	
+\backmatter	
+\addcontentsline{toc}{chapter}{Bibliography}
+\bibliographystyle{unsrt}
+% i riferimenti bibliografici, che devono essere almeno 20 per una tesi triennale ed almeno 30 per una della magistrale, si scaricano da qui https://dblp.uni-trier.de/search/
+% e si aggiungono al file bibliografia.bib, dopodichè si citano opportuanamente nel testo della tesi con \cite{label}  dove label è il primo elemento di ogni rif. bibliografico subito dopo la parentesi graffa aperta, e.g. DBLP:books/daglib/0087929 (vedi file .bib sopra menzionato)
+\bibliography{bibliography}
+
+
+\end{document}

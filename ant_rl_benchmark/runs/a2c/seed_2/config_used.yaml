@@ -1,0 +1,24 @@
+algo: a2c
+checkpoint_freq: 50000
+device: cuda
+ent_coef: 0.0
+env_id: Ant-v4
+eval_episodes: 5
+eval_freq: 25000
+gae_lambda: 0.95
+gamma: 0.99
+learning_rate: 0.0007
+max_grad_norm: 0.5
+n_steps: 8
+net_arch:
+  pi:
+  - 128
+  - 128
+  vf:
+  - 128
+  - 128
+normalize: true
+seed: 2
+total_steps: 1000000
+use_rms_prop: true
+vf_coef: 0.5

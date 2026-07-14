@@ -1,0 +1,150 @@
+{
+  "aggregate": {
+    "return": 2329.5590651347816,
+    "length": 967.6,
+    "forward_speed_mps": 3.018429864888007,
+    "net_distance_m": 145.5819546137787,
+    "duration_s": 48.38,
+    "mean_torque_Nm": 263.70299108461256,
+    "peak_torque_Nm": 398.55729861852734,
+    "mean_action_norm": 1.758019939631892,
+    "cost_of_transport": 46.074819551883344,
+    "torso_vertical_osc_cm": 9.442863938396247,
+    "n_feet_detected": 4.0,
+    "duty_factor_mean": 0.0817291169451074,
+    "algo": "d4pg",
+    "episodes": 5
+  },
+  "per_episode": [
+    {
+      "return": 2337.914955053313,
+      "length": 1000,
+      "forward_speed_mps": 2.9405454688251047,
+      "net_distance_m": 146.79211370194915,
+      "duration_s": 50.0,
+      "mean_torque_Nm": 263.08036966354393,
+      "peak_torque_Nm": 389.95317154066936,
+      "mean_action_norm": 1.7538691298365594,
+      "cost_of_transport": 46.598912882575014,
+      "torso_vertical_osc_cm": 8.144271277981623,
+      "n_feet_detected": 4,
+      "duty_factor_mean": 0.08199999999999999,
+      "_feet_ids": [
+        4,
+        7,
+        10,
+        13
+      ],
+      "_duty_per_foot": {
+        "4": 0.025,
+        "7": 0.125,
+        "10": 0.06,
+        "13": 0.118
+      }
+    },
+    {
+      "return": 2178.025276486943,
+      "length": 1000,
+      "forward_speed_mps": 2.76984007154222,
+      "net_distance_m": 138.31210306765348,
+      "duration_s": 50.0,
+      "mean_torque_Nm": 262.43158287070537,
+      "peak_torque_Nm": 400.95844057747684,
+      "mean_action_norm": 1.7495438849925995,
+      "cost_of_transport": 52.55379472831641,
+      "torso_vertical_osc_cm": 9.978442284418001,
+      "n_feet_detected": 4,
+      "duty_factor_mean": 0.08149999999999999,
+      "_feet_ids": [
+        4,
+        7,
+        10,
+        13
+      ],
+      "_duty_per_foot": {
+        "4": 0.03,
+        "7": 0.12,
+        "10": 0.071,
+        "13": 0.105
+      }
+    },
+    {
+      "return": 2523.171033680097,
+      "length": 1000,
+      "forward_speed_mps": 3.1164221478383887,
+      "net_distance_m": 155.5110699671569,
+      "duration_s": 50.0,
+      "mean_torque_Nm": 262.4685529926895,
+      "peak_torque_Nm": 392.4297650971501,
+      "mean_action_norm": 1.7497903543710709,
+      "cost_of_transport": 43.63358838669926,
+      "torso_vertical_osc_cm": 9.870822026055349,
+      "n_feet_detected": 4,
+      "duty_factor_mean": 0.0815,
+      "_feet_ids": [
+        4,
+        7,
+        10,
+        13
+      ],
+      "_duty_per_foot": {
+        "4": 0.026,
+        "7": 0.131,
+        "10": 0.059,
+        "13": 0.11
+      }
+    },
+    {
+      "return": 2091.4996018697225,
+      "length": 838,
+      "forward_speed_mps": 3.117622757662039,
+      "net_distance_m": 130.4096519043866,
+      "duration_s": 41.900000000000006,
+      "mean_torque_Nm": 265.0723846693043,
+      "peak_torque_Nm": 406.38308260685,
+      "mean_action_norm": 1.7671492274735026,
+      "cost_of_transport": 44.26589307530622,
+      "torso_vertical_osc_cm": 10.43528654596833,
+      "n_feet_detected": 4,
+      "duty_factor_mean": 0.081145584725537,
+      "_feet_ids": [
+        4,
+        7,
+        10,
+        13
+      ],
+      "_duty_per_foot": {
+        "4": 0.02028639618138425,
+        "7": 0.12529832935560858,
+        "10": 0.06443914081145585,
+        "13": 0.11455847255369929
+      }
+    },
+    {
+      "return": 2517.1844585838317,
+      "length": 1000,
+      "forward_speed_mps": 3.1477188785722805,
+      "net_distance_m": 156.88483442774736,
+      "duration_s": 50.0,
+      "mean_torque_Nm": 265.4620652268196,
+      "peak_torque_Nm": 403.0620332704906,
+      "mean_action_norm": 1.7697471014857291,
+      "cost_of_transport": 43.32190868651979,
+      "torso_vertical_osc_cm": 8.785497557557923,
+      "n_feet_detected": 4,
+      "duty_factor_mean": 0.0825,
+      "_feet_ids": [
+        4,
+        7,
+        10,
+        13
+      ],
+      "_duty_per_foot": {
+        "4": 0.02,
+        "7": 0.138,
+        "10": 0.059,
+        "13": 0.113
+      }
+    }
+  ]
+}
